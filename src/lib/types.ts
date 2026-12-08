@@ -14,6 +14,20 @@ export interface Account {
   owner?: Owner;
   /** Current balance. Positive for assets, positive "owed" amount for credit/loan accounts. */
   balance: Cents;
+  /** Which CSV columns this account's bank uses, remembered after the first import. */
+  csvMap?: ColumnMap;
+}
+
+export interface ColumnMap {
+  date: string;
+  payee: string;
+  /** Either a single signed amount column... */
+  amount?: string;
+  /** ...or separate debit/credit columns (common for credit card exports). */
+  debit?: string;
+  credit?: string;
+  /** Flip the sign of a single amount column (some cards export charges as positive). */
+  invert?: boolean;
 }
 
 export interface Category {

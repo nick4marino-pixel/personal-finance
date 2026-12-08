@@ -46,3 +46,30 @@ describe('csv import', () => {
     expect(again.duplicates).toBe(3);
   });
 });
+
+describe('faster review', () => {
+  it('turns messy bank payees into short names', async () => {
+    const { payeeKey } = await import('../src/lib/csv');
+    expect(payeeKey('GIANT 6012')).toBe('giant');
+    expect(payeeKey("SQ *JOE'S PIZZA 4412 PHILADELPHIA PA")).toBe("joe's pizza");
+    expect(payeeKey('POS WAWA #1234')).toBe('wawa');
+    expect(payeeKey('TST* SMOKEY JOES')).toBe('smokey joes');
+    expect(payeeKey('12345')).toBe('12345');
+  });
+  it('groups uncategorized purchases and sorts a whole group with one choice', async () => {
+    const { groupUncategorized, sortPayee } = await import('../src/lib/csv');
+    const tx = [
+      { id: '1', date: '2026-12-01', accountId: 'a', payee: 'WAWA #11', amount: -5_00, categoryId: null },
+      { id: '2', date: '2026-12-02', accountId: 'a', payee: 'POS WAWA #22', amount: -7_00, categoryId: null },
+      { id: '3', date: '2026-12-02', accountId: 'a', payee: 'Target 0099', amount: -30_00, categoryId: null },
+      { id: '4', date: '2026-12-03', accountId: 'a', payee: 'WAWA #33', amount: -2_00, categoryId: 'dining' },
+    ];
+    const groups = groupUncategorized(tx);
+    expect(groups.map((g) => [g.key, g.count, g.total])).toEqual([['wawa', 2, -12_00], ['target', 1, -30_00]]);
+    const out = sortPayee(tx, [], 'wawa', 'transport', () => 'r1');
+    expect(out.transactions.map((t) => t.categoryId)).toEqual(['transport', 'transport', null, 'dining']);
+    expect(out.rules).toEqual([{ id: 'r1', match: 'wawa', categoryId: 'transport' }]);
+    // An existing rule for the same payee is updated, not duplicated.
+    expect(sortPayee(tx, out.rules, 'wawa', 'groceries', () => 'r2').rules).toEqual([{ id: 'r1', match: 'wawa', categoryId: 'groceries' }]);
+  });
+});

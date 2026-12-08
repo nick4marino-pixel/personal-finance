@@ -1,19 +1,9 @@
 import Papa from 'papaparse';
-import type { Rule, Transaction } from './types';
+import type { ColumnMap, Rule, Transaction } from './types';
 import { parseMoney } from './money';
 import { hash } from './sync/records';
 
-export interface ColumnMap {
-  date: string;
-  payee: string;
-  /** Either a single signed amount column... */
-  amount?: string;
-  /** ...or separate debit/credit columns (common for credit card exports). */
-  debit?: string;
-  credit?: string;
-  /** Flip the sign of a single amount column (some cards export charges as positive). */
-  invert?: boolean;
-}
+export type { ColumnMap };
 
 export interface ParsedCsv {
   headers: string[];
@@ -29,6 +19,15 @@ const find = (headers: string[], ...patterns: RegExp[]) =>
   headers.find((h) => patterns.some((p) => p.test(h)));
 
 /** Guess column roles from common bank/card export headers. */
+/** Use the columns remembered for this account if this file has them; otherwise guess. */
+export function columnsFor(headers: string[], saved?: ColumnMap): ColumnMap {
+  if (saved) {
+    const cols = [saved.date, saved.payee, saved.amount, saved.debit, saved.credit].filter(Boolean) as string[];
+    if (cols.every((c) => headers.includes(c))) return saved;
+  }
+  return guessColumns(headers);
+}
+
 export function guessColumns(headers: string[]): ColumnMap {
   const date = find(headers, /^(transaction|posted|post)?\s*date$/i, /date/i) ?? headers[0] ?? '';
   const payee = find(headers, /^description$/i, /payee|merchant|description|name|memo/i) ?? headers[1] ?? '';
@@ -105,4 +104,49 @@ export function rowsToTransactions(
     added.push({ id: `imp-${hash(importHash)}`, date, accountId, payee, amount, categoryId: categorize(payee, rules), importHash });
   }
   return { added, duplicates, skipped };
+}
+
+/**
+ * A short, stable name for a payee so the same store groups together and makes a good rule:
+ * "SQ *JOE'S PIZZA 4412 PHILADELPHIA" -> "joe's pizza", "GIANT 6012" -> "giant".
+ */
+export function payeeKey(payee: string): string {
+  let p = payee.toLowerCase().trim();
+  p = p.replace(/^(pos|debit card purchase|debit purchase|purchase|checkcard \d+|recurring payment|ach debit|dbt crd \d+)\s+/, '');
+  p = p.replace(/^(sq|tst|sp|pp|paypal|py)\s?\*\s?/, '');
+  p = p.replace(/\s*#\s*\d+.*$/, '').replace(/\*?\d{3,}.*$/, '').replace(/\s+/g, ' ').trim();
+  return p || payee.toLowerCase().trim();
+}
+
+export interface PayeeGroup {
+  key: string;
+  example: string;
+  count: number;
+  total: number; // cents, signed sum
+}
+
+/** Uncategorized transactions grouped by payee, biggest groups first, to sort many at once. */
+export function groupUncategorized(txns: Transaction[]): PayeeGroup[] {
+  const m = new Map<string, PayeeGroup>();
+  for (const t of txns) {
+    if (t.categoryId) continue;
+    const key = payeeKey(t.payee);
+    const g = m.get(key) ?? { key, example: t.payee, count: 0, total: 0 };
+    g.count++;
+    g.total += t.amount;
+    m.set(key, g);
+  }
+  return [...m.values()].sort((a, b) => b.count - a.count || a.total - b.total);
+}
+
+/**
+ * Put every uncategorized transaction from this payee in a category, and remember it as a rule
+ * so next week's import sorts it automatically.
+ */
+export function sortPayee(txns: Transaction[], rules: Rule[], key: string, categoryId: string, newId: () => string): { transactions: Transaction[]; rules: Rule[] } {
+  const hasRule = rules.some((r) => r.match.toLowerCase() === key);
+  return {
+    rules: hasRule ? rules.map((r) => (r.match.toLowerCase() === key ? { ...r, categoryId } : r)) : [...rules, { id: newId(), match: key, categoryId }],
+    transactions: txns.map((t) => (!t.categoryId && payeeKey(t.payee) === key ? { ...t, categoryId } : t)),
+  };
 }

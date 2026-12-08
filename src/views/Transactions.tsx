@@ -3,7 +3,7 @@ import type { AppState, Owner, Transaction } from '../lib/types';
 import { isFun, ownerOf } from '../lib/household';
 import { monthOf, todayISO } from '../lib/dates';
 import { parseMoney, uid } from '../lib/money';
-import { categorize, guessColumns, parseCsv, rowsToTransactions, type ColumnMap, type ParsedCsv } from '../lib/csv';
+import { categorize, columnsFor, groupUncategorized, payeeKey, parseCsv, rowsToTransactions, sortPayee, type ColumnMap, type ParsedCsv } from '../lib/csv';
 import { Card, Empty, Money } from './ui';
 
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -30,10 +30,11 @@ function Importer({ state, update }: { state: AppState; update: Update }) {
   const [accountId, setAccountId] = useState(state.accounts[0]?.id ?? '');
   const [msg, setMsg] = useState('');
 
+  const [fileKey, setFileKey] = useState(0);
   const onFile = async (f: File) => {
     const parsed = parseCsv(await f.text());
     setCsv(parsed);
-    setMap(guessColumns(parsed.headers));
+    setMap(columnsFor(parsed.headers, state.accounts.find((a) => a.id === accountId)?.csvMap));
     setMsg('');
   };
 
@@ -41,10 +42,17 @@ function Importer({ state, update }: { state: AppState; update: Update }) {
 
   const commit = () => {
     if (!preview) return;
-    update((s) => ({ ...s, transactions: [...s.transactions, ...preview.added] }));
-    setMsg(`Imported ${preview.added.length}. Skipped ${preview.duplicates} duplicates and ${preview.skipped} unreadable rows.`);
+    const saved = map;
+    update((s) => ({
+      ...s,
+      transactions: [...s.transactions, ...preview.added],
+      accounts: s.accounts.map((a) => (a.id === accountId && saved ? { ...a, csvMap: saved } : a)),
+    }));
+    const left = preview.added.filter((t) => !t.categoryId).length;
+    setMsg(`Imported ${preview.added.length}${preview.duplicates ? `, skipped ${preview.duplicates} already here` : ''}${preview.skipped ? ` and ${preview.skipped} unreadable rows` : ''}. You can delete the CSV file now.${left ? ` ${left} need a category below.` : ''}`);
     setCsv(null);
     setMap(null);
+    setFileKey((k) => k + 1);
   };
 
   if (!state.accounts.length) return <Card title="Import a bank or card CSV"><Empty>Add an account on the Settings tab first.</Empty></Card>;
@@ -64,7 +72,7 @@ function Importer({ state, update }: { state: AppState; update: Update }) {
       <p className="hint">Download a CSV from your bank's or card's website (usually under Statements or Activity, then Export or Download). The file is read in your browser and never uploaded anywhere. Re-importing an overlapping date range is safe because duplicates are skipped.</p>
       <div className="form-row">
         <label>Account<select value={accountId} onChange={(e) => setAccountId(e.target.value)}>{state.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
-        <label>CSV file<input type="file" accept=".csv,text/csv" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} /></label>
+        <label>CSV file <input key={fileKey} type="file" accept=".csv,text/csv" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} /></label>
       </div>
       {csv && map && (
         <>
@@ -80,14 +88,14 @@ function Importer({ state, update }: { state: AppState; update: Update }) {
           </div>
           {preview && (
             <>
-              <p>{preview.added.length} new, {preview.duplicates} duplicates, {preview.skipped} unreadable. {preview.added.filter((t) => t.categoryId).length} auto-categorized by your rules.</p>
+              <p>{preview.added.length} new, {preview.duplicates} already here, {preview.skipped} unreadable. {preview.added.filter((t) => t.categoryId).length} sorted by your rules; the rest you can sort in groups after importing.</p>
               <ul className="list">
                 {preview.added.slice(0, 6).map((t) => (
                   <li key={t.id}><div className="main"><span className="title">{t.payee}</span><span className="meta">{shortDate(t.date)}</span></div><Money c={t.amount} signed /></li>
                 ))}
               </ul>
               <p className="hint">Money out should show with a minus sign. If purchases show as money in, tick "flip signs".</p>
-              <button className="primary" disabled={!preview.added.length} onClick={commit}>Import {preview.added.length} transactions</button>
+              <button className="primary" disabled={!preview.added.length} onClick={commit}>Import {preview.added.length} purchases</button>
             </>
           )}
         </>
@@ -102,6 +110,9 @@ export function Transactions({ state, update, month }: { state: AppState; update
   const [onlyUncat, setOnlyUncat] = useState(false);
   const [draft, setDraft] = useState({ date: todayISO(), payee: '', amount: '', categoryId: null as string | null });
 
+  const [showAll, setShowAll] = useState(false);
+  const groups = groupUncategorized(state.transactions);
+  const uncatCount = groups.reduce((a, g) => a + g.count, 0);
   const monthTx = state.transactions.filter((t) => monthOf(t.date) === month);
   // Fun money purchases are private: only totals are shown.
   const fun = monthTx.filter((t) => isFun(t.categoryId, state));
@@ -118,7 +129,7 @@ export function Transactions({ state, update, month }: { state: AppState; update
       let rules = s.rules;
       let txns = s.transactions.map((x) => (x.id === t.id ? { ...x, categoryId } : x));
       if (makeRule && categoryId) {
-        const match = t.payee.toLowerCase().replace(/[#*]?\d{3,}.*$/, '').trim();
+        const match = payeeKey(t.payee);
         if (match && !rules.some((r) => r.match === match)) rules = [...rules, { id: uid(), match, categoryId }];
         txns = txns.map((x) => (!x.categoryId && categorize(x.payee, rules) ? { ...x, categoryId: categorize(x.payee, rules) } : x));
       }
@@ -137,6 +148,23 @@ export function Transactions({ state, update, month }: { state: AppState; update
   return (
     <div className="stack">
       <Importer state={state} update={update} />
+      {groups.length > 0 && (
+        <Card title="Needs a category" action={<span className="muted small">{uncatCount} purchase{uncatCount === 1 ? '' : 's'}</span>}>
+          <p className="hint">Pick once per store. Every purchase from it gets that category, now and in future imports.</p>
+          <ul className="list">
+            {groups.slice(0, showAll ? undefined : 8).map((g) => (
+              <li key={g.key}>
+                <div className="main">
+                  <span className="title">{g.example}</span>
+                  <span className="meta">{g.count} purchase{g.count === 1 ? '' : 's'} · <Money c={g.total} signed /></span>
+                  <CategorySelect state={state} value={null} onChange={(v) => v && update((s) => ({ ...s, ...sortPayee(s.transactions, s.rules, g.key, v, uid) }))} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          {groups.length > 8 && !showAll && <button onClick={() => setShowAll(true)}>Show all {groups.length} stores</button>}
+        </Card>
+      )}
       <Card title="Add a cash purchase">
         <div className="form-row">
           <input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} aria-label="Date" />

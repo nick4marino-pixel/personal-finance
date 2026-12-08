@@ -44,7 +44,9 @@ export function sampleState(today = todayISO()): AppState {
       subscriptions: 40_00, dining: 80_00, shopping: 75_00, 'student-loans': 210_00, emergency: 300_00, wedding: 250_00,
     };
   }
-  add(`${thisMonth}-09`, 'Coffee shop', -6_75, null, 'cc');
+  add(`${thisMonth}-02`, 'SQ *CORNER COFFEE 4410', -5_25, null, 'cc');
+  add(`${thisMonth}-07`, 'SQ *CORNER COFFEE 4410', -6_75, null, 'cc');
+  add(`${thisMonth}-06`, 'POS HARDWARE STORE #12', -23_40, null);
   add(`${thisMonth}-04`, 'Record store', -22_00, 'fun-a', 'cc');
   add(`${thisMonth}-05`, 'Climbing gym', -18_00, 'fun-b');
   s.transactions = tx.filter((t) => t.date <= today);
