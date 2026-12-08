@@ -4,6 +4,11 @@ Based on research in December 2026. Figures marked *(verify)* came from secondar
 results. Confirm them against the primary source before the app depends on them. Every figure the
 app shows has an "as of" date and stays editable.
 
+**Status (Dec 8, 2026): phases 1–3 are built and live.** Planner figures live in
+`src/lib/figures.ts`, each with a source and date. Since this plan was written, PHFA's July 2026
+limits were checked: $147,200 (1–2 people) and $171,700 (3+) in Philadelphia, $122,700 and $141,100
+in Bucks, Chester, Delaware and Montgomery. The Philadelphia Homestead Exemption is $100,000.
+
 ## Phase 1: a safe, phone-first base
 1. **Storage.** Move from localStorage to IndexedDB, with a versioned format and a migration from
    v1. Call `navigator.storage.persist()`. Add an encrypted backup export, and show "Last backed up"

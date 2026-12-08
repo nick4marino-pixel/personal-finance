@@ -37,13 +37,16 @@ npm run build && npx vite preview   # the real build at http://localhost:4173/pe
 6. **Debts and Goals.** Add balances, APRs and minimums; set an extra monthly payment. Mark federal
    loans you're pursuing PSLF on as "forgiveness track".
 
-## Weekly routine (10 minutes, pairs with the Sunday bills check)
+## Weekly routine (about 5 minutes, Sundays)
 
-1. Import new CSVs from checking and the credit card.
-2. Categorize anything left uncategorized.
-3. Glance at the Dashboard: overspent categories, upcoming bills, "Ways to save".
-4. Click **Paid** on bills you've paid.
-5. **More → Settings → Save encrypted backup** and keep the file and passphrase somewhere private (not in this repo).
+Tap **Start check-in** on Home. It walks through five steps: import this week's CSVs (then delete
+them), where the money went, what's coming up, send the week's leftover to a goal or roll it over,
+and goal progress. The first check-in of a month adds last month in review. Both phones show
+"Last check-in". On payday, Home lists what to move to each goal.
+
+Planners are under **More**: House plan (monthly cost, cash to buy, help-buying programs),
+Kids plan (birth cash, time off, childcare, reminders) and Taxes & loans (file jointly or
+separately for PSLF). Every outside number has a source, a date, and can be changed.
 
 ## How it works
 
@@ -69,10 +72,7 @@ component per tab. See `docs/RESEARCH.md` for the research and design decisions 
 
 ## Ideas for later
 
-- Automatic bank sync through [SimpleFIN Bridge](https://beta-bridge.simplefin.org/) (about $15/year,
-  read-only), which would replace CSV downloads.
 - Charts of spending and net worth over time.
-- Encrypted sync between computers and phone.
 - Import from the existing Google Sheets tracker.
 
 ## Sync between phones
