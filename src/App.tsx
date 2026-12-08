@@ -12,13 +12,14 @@ import { Goals } from './views/Goals';
 import { Settings } from './views/Settings';
 import { CheckIn } from './views/CheckIn';
 import { House } from './views/House';
+import { Kids } from './views/Kids';
 import { IconBills, IconBudget, IconChevron, IconHome, IconMore, IconSpending } from './views/icons';
 import { UpdatePrompt } from './views/UpdatePrompt';
 import { useSync } from './lib/sync/useSync';
 import { joinHousehold, readPairingFromHash } from './lib/sync/pairing';
 import { timeAgo } from './lib/backup';
 
-type Tab = 'Check-in' | 'Home' | 'Budget' | 'Spending' | 'Bills' | 'More' | 'Goals' | 'Debts' | 'Settings' | 'House plan';
+type Tab = 'Check-in' | 'Home' | 'Budget' | 'Spending' | 'Bills' | 'More' | 'Goals' | 'Debts' | 'Settings' | 'House plan' | 'Kids plan';
 const mainTabs: { id: Tab; icon: ComponentType }[] = [
   { id: 'Home', icon: IconHome },
   { id: 'Budget', icon: IconBudget },
@@ -29,6 +30,7 @@ const mainTabs: { id: Tab; icon: ComponentType }[] = [
 const moreTabs: { id: Tab; note: string }[] = [
   { id: 'Goals', note: 'House, kids, emergency fund' },
   { id: 'House plan', note: 'Monthly cost, cash to buy, Philly taxes' },
+  { id: 'Kids plan', note: 'Birth costs, time off, childcare, reminders' },
   { id: 'Debts', note: 'Payoff plan and student loans' },
   { id: 'Settings', note: 'Accounts, rules, look, backup' },
 ];
@@ -135,6 +137,7 @@ export default function App() {
             {tab === 'Debts' && <Debts state={state} update={update} />}
             {tab === 'Goals' && <Goals state={state} update={update} />}
             {tab === 'House plan' && <House state={state} update={update} />}
+            {tab === 'Kids plan' && <Kids state={state} update={update} />}
             {tab === 'Settings' && <Settings state={state} update={update} replace={replace} sync={sync} />}
           </>
         )}

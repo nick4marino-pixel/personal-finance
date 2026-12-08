@@ -6,6 +6,7 @@ export interface ReminderPreset {
   note: string;
   url: string;
   frequency: Frequency;
+  once?: boolean;
 }
 
 /** Student loan paperwork that keeps PSLF on track. */
@@ -40,6 +41,7 @@ export function reminderBill(p: ReminderPreset, who: string | null, due: string,
     reminder: true,
     note: p.note,
     url: p.url,
+    ...(p.once ? { once: true } : {}),
   };
 }
 

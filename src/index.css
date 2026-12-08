@@ -216,4 +216,6 @@ th, td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: mid
 @media (min-width: 720px) { .fields { grid-template-columns: repeat(4, 1fr); } }
 .fields .money-input { width: 100%; }
 .breakdown .main { display: flex; flex-direction: column; }
-.list a.title { color: var(--accent); }
+.list a.title { color: var(--accent); white-space: normal; }
+.leave { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.leave + .check { margin-top: 12px; }

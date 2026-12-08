@@ -52,6 +52,9 @@ export const FIGURES: Figure[] = [
   // Kids
   { id: 'birthCost', label: 'Out-of-pocket cost of giving birth with work insurance (2022 data)', value: 2_854, unit: '$', asOf: '2026-12-08', source: 'KFF', url: 'https://www.kff.org/health-costs/press-release/women-who-give-birth-incur-nearly-19000-in-additional-health-costs-including-2854-more-that-they-pay-out-of-pocket/', verify: true },
   { id: 'infantCare', label: 'Infant center care in PA (2024 average)', value: 14_910, unit: '$/yr', asOf: '2026-12-08', source: 'Child Care Aware of America', url: 'https://info.childcareaware.org/hubfs/Pricing%20and%20Landscape%20Infograms/Pricing%20Sheets%20PDF/2024-2025-price-fact-sheet-child-care-affordability-Penn.pdf' },
+  { id: 'babyGear', label: 'Baby gear for the first year (crib, car seat, stroller)', value: 1_500, unit: '$', asOf: '2026-12-08', source: 'Rough guess; price your own list', url: 'https://www.consumerfinance.gov/', verify: true },
+  { id: 'scholars', label: 'Keystone Scholars: free 529 money for each PA baby', value: 100, unit: '$', asOf: '2026-12-08', source: 'PA Treasury', url: 'https://patreasury.gov/newsroom/archive/2026/02-04-Taxes.html' },
+  { id: 'trumpSeed', label: 'Trump account seed for babies born 2025–2028 (Form 4547)', value: 1_000, unit: '$', asOf: '2026-12-08', source: 'IRS', url: 'https://www.irs.gov/newsroom/4-million-children-have-been-signed-up-for-trump-accounts-with-1-million-claiming-the-1000-pilot-program-contribution', who: 'tax' },
   { id: 'pa529', label: 'PA 529 deduction per person per child', value: 19_000, unit: '$/yr', asOf: '2026-12-08', source: 'PA Treasury', url: 'https://patreasury.gov/newsroom/archive/2026/02-04-Taxes.html', who: 'tax' },
   { id: 'paTax', label: 'PA income tax rate', value: 3.07, unit: '%', asOf: '2026-12-08', source: 'PA Department of Revenue', url: 'https://www.pa.gov/agencies/revenue.html', verify: true, who: 'tax' },
   // Student loans

@@ -77,6 +77,7 @@ export function sampleState(today = todayISO()): AppState {
   ];
   s.settings.leftoverGoalId = 'g1';
   s.plans.house = { price: 300_000_00, downPct: 5, loan: 'conventional', place: 'philly', hoa: 0, grossIncome: 128_000_00, otherDebts: 40_00, studentBalance: 40_400_00, studentPayment: 0, householdSize: 2, creditOk: true, propertyType: 'house', firstTime: true, goalId: 'g1' };
+  s.plans.kids = { careCost: 0, leave: { a: { paidDays: 30, unpaidWeeks: 6, dailyPay: 310_00 }, b: { paidDays: 10, unpaidWeeks: 0, dailyPay: 290_00 } }, sameEmployer: false };
   s.plans.nudges = { payday: null, weekly: { g1: 150_00 }, raise: null };
   s.settings.extraDebtPayment = 100_00;
   return s;

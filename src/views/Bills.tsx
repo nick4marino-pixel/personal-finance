@@ -24,7 +24,7 @@ export function Bills({ state, update }: { state: AppState; update: Update }) {
     setD(blank);
   };
   const patch = (id: string, p: Partial<Bill>) => update((s) => ({ ...s, bills: s.bills.map((b) => (b.id === id ? { ...b, ...p } : b)) }));
-  const markPaid = (b: Bill) => patch(b.id, { nextDue: advance(b.nextDue, b.frequency) });
+  const markPaid = (b: Bill) => (b.once ? update((s) => ({ ...s, bills: s.bills.filter((x) => x.id !== b.id) })) : patch(b.id, { nextDue: advance(b.nextDue, b.frequency) }));
 
   const bills = [...state.bills].sort((a, b) => a.nextDue.localeCompare(b.nextDue));
   const monthly = state.bills.reduce((a, b) => a + monthlyCost(b.amount, b.frequency), 0);

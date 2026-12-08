@@ -71,6 +71,8 @@ export interface Bill {
   audit?: 'keep' | 'cancel' | 'review';
   /** A to-do with a date but no payment, like a PSLF form. */
   reminder?: boolean;
+  /** A one-time to-do: "Done" removes it instead of moving it to the next date. */
+  once?: boolean;
   /** What to do, in a sentence. */
   note?: string;
   url?: string;
