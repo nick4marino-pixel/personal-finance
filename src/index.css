@@ -219,3 +219,5 @@ th, td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: mid
 .list a.title { color: var(--accent); white-space: normal; }
 .leave { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .leave + .check { margin-top: 12px; }
+.person-fields { display: flex; flex-direction: column; gap: 8px; color: var(--text); }
+.person-fields .fields { grid-template-columns: 1fr 1fr; }

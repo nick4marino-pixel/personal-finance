@@ -13,13 +13,14 @@ import { Settings } from './views/Settings';
 import { CheckIn } from './views/CheckIn';
 import { House } from './views/House';
 import { Kids } from './views/Kids';
+import { Filing } from './views/Filing';
 import { IconBills, IconBudget, IconChevron, IconHome, IconMore, IconSpending } from './views/icons';
 import { UpdatePrompt } from './views/UpdatePrompt';
 import { useSync } from './lib/sync/useSync';
 import { joinHousehold, readPairingFromHash } from './lib/sync/pairing';
 import { timeAgo } from './lib/backup';
 
-type Tab = 'Check-in' | 'Home' | 'Budget' | 'Spending' | 'Bills' | 'More' | 'Goals' | 'Debts' | 'Settings' | 'House plan' | 'Kids plan';
+type Tab = 'Check-in' | 'Home' | 'Budget' | 'Spending' | 'Bills' | 'More' | 'Goals' | 'Debts' | 'Settings' | 'House plan' | 'Kids plan' | 'Taxes & loans';
 const mainTabs: { id: Tab; icon: ComponentType }[] = [
   { id: 'Home', icon: IconHome },
   { id: 'Budget', icon: IconBudget },
@@ -32,6 +33,7 @@ const moreTabs: { id: Tab; note: string }[] = [
   { id: 'House plan', note: 'Monthly cost, cash to buy, Philly taxes' },
   { id: 'Kids plan', note: 'Birth costs, time off, childcare, reminders' },
   { id: 'Debts', note: 'Payoff plan and student loans' },
+  { id: 'Taxes & loans', note: 'File jointly or separately for PSLF' },
   { id: 'Settings', note: 'Accounts, rules, look, backup' },
 ];
 const isMore = (t: Tab) => t === 'More' || moreTabs.some((m) => m.id === t);
@@ -138,6 +140,7 @@ export default function App() {
             {tab === 'Goals' && <Goals state={state} update={update} />}
             {tab === 'House plan' && <House state={state} update={update} />}
             {tab === 'Kids plan' && <Kids state={state} update={update} />}
+            {tab === 'Taxes & loans' && <Filing state={state} update={update} />}
             {tab === 'Settings' && <Settings state={state} update={update} replace={replace} sync={sync} />}
           </>
         )}
