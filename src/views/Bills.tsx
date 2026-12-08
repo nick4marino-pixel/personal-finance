@@ -49,34 +49,37 @@ export function Bills({ state, update }: { state: AppState; update: Update }) {
       </Card>
       <Card title="Bills">
         {bills.length ? (
-          <table>
-            <thead><tr><th>Name</th><th>Due</th><th>How often</th><th className="num">Amount</th><th className="num">Per month</th><th>Audit</th><th /></tr></thead>
-            <tbody>
-              {bills.map((b) => {
-                const days = daysBetween(today, b.nextDue);
-                return (
-                  <tr key={b.id}>
-                    <td>{b.name}{b.autopay && <span className="tag">autopay</span>}{b.isSubscription && <span className="tag sub">sub</span>}</td>
-                    <td className={days < 0 ? 'neg' : days <= 3 ? 'soon' : ''}>{b.nextDue}{days < 0 ? ' (overdue)' : ''}</td>
-                    <td>{b.frequency}</td>
-                    <td className="num"><Money c={b.amount} /></td>
-                    <td className="num muted"><Money c={monthlyCost(b.amount, b.frequency)} /></td>
-                    <td>
-                      {b.isSubscription && (
-                        <select value={b.audit ?? ''} onChange={(e) => patch(b.id, { audit: (e.target.value || undefined) as Bill['audit'] })}>
-                          <option value="">-</option><option value="keep">Keep</option><option value="review">Review</option><option value="cancel">Cancel</option>
-                        </select>
-                      )}
-                    </td>
-                    <td className="actions">
-                      <button onClick={() => markPaid(b)}>Paid</button>
-                      <button className="link" aria-label={`Delete ${b.name}`} onClick={() => update((s) => ({ ...s, bills: s.bills.filter((x) => x.id !== b.id) }))}>✕</button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <ul className="list">
+            {bills.map((b) => {
+              const days = daysBetween(today, b.nextDue);
+              return (
+                <li key={b.id}>
+                  <div className="main">
+                    <span className="title">{b.name}</span>
+                    <span className="meta">
+                      <span className={days < 0 ? 'tag warn' : days <= 3 ? 'soon' : ''}>{days < 0 ? `Overdue ${-days}d` : days === 0 ? 'Due today' : `Due ${b.nextDue.slice(5).replace('-', '/')}`}</span>
+                      <span>{b.frequency}</span>
+                      {b.autopay && <span className="tag">autopay</span>}
+                      {b.isSubscription && <span className="tag warn">subscription</span>}
+                    </span>
+                    {b.isSubscription && (
+                      <select aria-label={`Keep ${b.name}?`} value={b.audit ?? ''} onChange={(e) => patch(b.id, { audit: (e.target.value || undefined) as Bill['audit'] })}>
+                        <option value="">Keep or cancel?</option><option value="keep">Keep</option><option value="review">Not sure</option><option value="cancel">Cancel it</option>
+                      </select>
+                    )}
+                  </div>
+                  <div className="end">
+                    <Money c={b.amount} />
+                    <span className="muted small"><Money c={monthlyCost(b.amount, b.frequency)} />/mo</span>
+                    <div className="toolbar">
+                      <button className="small" onClick={() => markPaid(b)}>Paid</button>
+                      <button className="link small" aria-label={`Delete ${b.name}`} onClick={() => update((s) => ({ ...s, bills: s.bills.filter((x) => x.id !== b.id) }))}>✕</button>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         ) : (
           <Empty>No bills yet.</Empty>
         )}

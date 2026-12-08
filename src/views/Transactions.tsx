@@ -5,13 +5,15 @@ import { parseMoney, uid } from '../lib/money';
 import { categorize, guessColumns, parseCsv, rowsToTransactions, type ColumnMap, type ParsedCsv } from '../lib/csv';
 import { Card, Empty, Money } from './ui';
 
+const shortDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
 type Update = (fn: (s: AppState) => AppState) => void;
 
 function CategorySelect({ state, value, onChange }: { state: AppState; value: string | null; onChange: (v: string | null) => void }) {
   const groups = [...new Set(state.categories.map((c) => c.group))];
   return (
-    <select value={value ?? ''} onChange={(e) => onChange(e.target.value || null)} className={value ? '' : 'uncat'}>
-      <option value="">Uncategorized</option>
+    <select aria-label="Category" value={value ?? ''} onChange={(e) => onChange(e.target.value || null)} className={value ? '' : 'uncat'}>
+      <option value="">⚠ Pick a category</option>
       {groups.map((g) => (
         <optgroup key={g} label={g}>
           {state.categories.filter((c) => c.group === g).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -78,11 +80,12 @@ function Importer({ state, update }: { state: AppState; update: Update }) {
           {preview && (
             <>
               <p>{preview.added.length} new, {preview.duplicates} duplicates, {preview.skipped} unreadable. {preview.added.filter((t) => t.categoryId).length} auto-categorized by your rules.</p>
-              <table>
-                <thead><tr><th>Date</th><th>Payee</th><th className="num">Amount</th></tr></thead>
-                <tbody>{preview.added.slice(0, 8).map((t) => <tr key={t.id}><td>{t.date}</td><td>{t.payee}</td><td className="num"><Money c={t.amount} signed /></td></tr>)}</tbody>
-              </table>
-              <p className="hint">Spending should show as negative (red). If it shows green, tick "flip signs".</p>
+              <ul className="list">
+                {preview.added.slice(0, 6).map((t) => (
+                  <li key={t.id}><div className="main"><span className="title">{t.payee}</span><span className="meta">{shortDate(t.date)}</span></div><Money c={t.amount} signed /></li>
+                ))}
+              </ul>
+              <p className="hint">Money out should show with a minus sign. If purchases show as money in, tick "flip signs".</p>
               <button className="primary" disabled={!preview.added.length} onClick={commit}>Import {preview.added.length} transactions</button>
             </>
           )}
@@ -137,30 +140,28 @@ export function Transactions({ state, update, month }: { state: AppState; update
           <button onClick={addManual}>Add</button>
         </div>
       </Card>
-      <Card title={`Transactions (${rows.length})`} action={
+      <Card title={`This month (${rows.length})`} action={
         <div className="form-row">
           <input placeholder="Search payee" value={filter} onChange={(e) => setFilter(e.target.value)} />
-          <label className="check"><input type="checkbox" checked={onlyUncat} onChange={(e) => setOnlyUncat(e.target.checked)} />Only uncategorized</label>
+          <label className="check"><input type="checkbox" checked={onlyUncat} onChange={(e) => setOnlyUncat(e.target.checked)} />Needs a category</label>
         </div>
       }>
         {rows.length ? (
-          <table>
-            <thead><tr><th>Date</th><th>Payee</th><th>Account</th><th>Category</th><th className="num">Amount</th><th /></tr></thead>
-            <tbody>
-              {rows.map((t) => (
-                <tr key={t.id}>
-                  <td>{t.date}</td>
-                  <td>{t.payee}</td>
-                  <td className="muted">{acct(t.accountId)}</td>
-                  <td>
-                    <CategorySelect state={state} value={t.categoryId} onChange={(v) => setCat(t, v, !t.categoryId)} />
-                  </td>
-                  <td className="num"><Money c={t.amount} signed /></td>
-                  <td><button className="link" aria-label={`Delete ${t.payee}`} onClick={() => update((s) => ({ ...s, transactions: s.transactions.filter((x) => x.id !== t.id) }))}>✕</button></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="list">
+            {rows.map((t) => (
+              <li key={t.id}>
+                <div className="main">
+                  <span className="title">{t.payee}</span>
+                  <span className="meta">{shortDate(t.date)} · {acct(t.accountId)}</span>
+                  <CategorySelect state={state} value={t.categoryId} onChange={(v) => setCat(t, v, !t.categoryId)} />
+                </div>
+                <div className="end">
+                  <Money c={t.amount} signed />
+                  <button className="link small" aria-label={`Delete ${t.payee}`} onClick={() => update((s) => ({ ...s, transactions: s.transactions.filter((x) => x.id !== t.id) }))}>Delete</button>
+                </div>
+              </li>
+            ))}
+          </ul>
         ) : (
           <Empty>No transactions this month.</Empty>
         )}

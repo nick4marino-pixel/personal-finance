@@ -27,36 +27,43 @@ export function Budget({ state, update, month }: { state: AppState; update: Upda
     <div className="stack">
       <div className="stats">
         <Stat label="Income this month" value={<Money c={sum.income} />} />
-        <Stat label="Assigned" value={<Money c={sum.assigned} />} />
+        <Stat label="Planned" value={<Money c={sum.assigned} />} />
         <Stat label="Left to assign" value={<Money c={sum.leftToAssign} signed />} tone={sum.leftToAssign < 0 ? 'neg' : sum.leftToAssign === 0 ? 'pos' : undefined} />
       </div>
       <p className="hint">
-        Zero-based budgeting: give every dollar of income a job until "Left to assign" is $0. Unspent money in a
-        category rolls into next month, so irregular costs (car insurance, gifts) can build up over time.
+        Give every dollar of income a job until "Left to assign" is $0. Type each plan in the box on the right.
+        Money you don't spend rolls into next month, so yearly costs like car insurance can build up.
       </p>
       <div className="toolbar">
-        <button onClick={copyLast}>Copy last month's budget</button>
-        <button onClick={fillFromAverage}>Fill empty lines from 3-month average</button>
+        <button onClick={copyLast}>Copy last month's plan</button>
+        <button onClick={fillFromAverage}>Fill blanks from usual spending</button>
       </div>
       {groups.map((g) => (
         <Card key={g} title={g}>
-          <table className="budget-table">
-            <thead>
-              <tr><th>Category</th><th className="num">Assigned</th><th className="num">Spent</th><th className="num">Available</th><th /><th className="num muted">3-mo avg</th></tr>
-            </thead>
-            <tbody>
-              {sum.lines.filter((l) => l.group === g).map((l) => (
-                <tr key={l.categoryId}>
-                  <td>{l.name}{l.carryover > 0 && <span className="tag">+{(l.carryover / 100).toFixed(0)} rolled over</span>}</td>
-                  <td className="num"><MoneyInput label={`Assigned to ${l.name}`} value={l.assigned} onChange={(c) => setAssigned(l.categoryId, c)} /></td>
-                  <td className="num"><Money c={l.spent} /></td>
-                  <td className={`num ${l.available < 0 ? 'neg' : ''}`}><Money c={l.available} /></td>
-                  <td className="bar-cell"><Progress value={l.spent} max={l.assigned + l.carryover} /></td>
-                  <td className="num muted">{avg.get(l.categoryId) ? <Money c={avg.get(l.categoryId)!} /> : ''}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="list">
+            {sum.lines.filter((l) => l.group === g).map((l) => {
+              const a = avg.get(l.categoryId);
+              return (
+                <li key={l.categoryId}>
+                  <div className="main">
+                    <span className="title">{l.name}</span>
+                    <span className="meta">
+                      Spent <Money c={l.spent} />
+                      {l.carryover > 0 && <span className="tag">+<Money c={l.carryover} />&nbsp;rolled over</span>}
+                      {a ? <span>· usual <Money c={a} /></span> : null}
+                    </span>
+                    <Progress value={l.spent} max={l.assigned + l.carryover} />
+                  </div>
+                  <div className="end">
+                    <span className={l.available < 0 ? 'neg' : ''}>
+                      {l.available < 0 ? <><Money c={-l.available} /> over</> : <><Money c={l.available} /> left</>}
+                    </span>
+                    <MoneyInput label={`Planned for ${l.name}`} value={l.assigned} onChange={(c) => setAssigned(l.categoryId, c)} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </Card>
       ))}
     </div>

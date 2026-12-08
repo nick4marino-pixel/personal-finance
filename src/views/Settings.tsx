@@ -57,6 +57,15 @@ export function Settings({ state, update, replace }: { state: AppState; update: 
 
   return (
     <div className="stack">
+      <Card title="Look">
+        <div className="segmented" role="group" aria-label="Appearance">
+          {(['system', 'light', 'dark'] as const).map((t) => (
+            <button key={t} aria-pressed={state.settings.theme === t} onClick={() => update((s) => ({ ...s, settings: { ...s.settings, theme: t } }))}>
+              {t === 'system' ? 'Match device' : t === 'light' ? 'Light' : 'Dark'}
+            </button>
+          ))}
+        </div>
+      </Card>
       <Card title="Accounts">
         {state.accounts.length ? (
           <table>

@@ -1,10 +1,11 @@
 import type { AppState } from '../lib/types';
 import { summarizeMonth } from '../lib/budget';
 import { savingsInsights } from '../lib/insights';
-import { daysBetween, occurrences, todayISO, monthLabel } from '../lib/dates';
+import { daysBetween, monthOf, occurrences, todayISO, monthLabel } from '../lib/dates';
 import { Card, Empty, Money, Progress, Stat } from './ui';
 
-export function Dashboard({ state, month }: { state: AppState; month: string }) {
+export function Dashboard({ state }: { state: AppState; go: (t: 'Home' | 'Budget' | 'Spending' | 'Bills' | 'Goals') => void }) {
+  const month = monthOf(todayISO());
   const sum = summarizeMonth(state, month);
   const today = todayISO();
   const in30 = (() => { const d = new Date(); d.setDate(d.getDate() + 30); return todayISO(d); })();
@@ -23,7 +24,7 @@ export function Dashboard({ state, month }: { state: AppState; month: string }) 
 
   return (
     <div className="grid">
-      <div className="stats span-2">
+      <div className="stats span-all">
         <Stat label={`Income, ${monthLabel(month)}`} value={<Money c={sum.income} />} />
         <Stat label="Spent" value={<Money c={sum.spending} />} />
         <Stat label="Kept" value={<Money c={sum.income - sum.spending} signed />} tone={sum.income - sum.spending >= 0 ? 'pos' : 'neg'} />

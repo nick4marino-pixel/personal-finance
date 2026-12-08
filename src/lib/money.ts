@@ -2,13 +2,14 @@ import type { Cents } from './types';
 
 const fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
-export const formatCents = (c: Cents): string => fmt.format(c / 100);
+/** $1,234.56, with a true minus sign (−) for negatives. */
+export const formatCents = (c: Cents): string => fmt.format(c / 100).replace('-', '\u2212');
 
 /** Parse "$1,234.56", "(12.00)", "-12", "12.5" into cents. Returns null when not a number. */
 export function parseMoney(input: string | number | null | undefined): Cents | null {
   if (input === null || input === undefined) return null;
   if (typeof input === 'number') return Number.isFinite(input) ? Math.round(input * 100) : null;
-  let s = input.trim();
+  let s = input.trim().replace(/\u2212/g, '-');
   if (!s) return null;
   let negative = false;
   if (/^\(.*\)$/.test(s)) {
