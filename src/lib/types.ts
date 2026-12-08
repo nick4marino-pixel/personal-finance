@@ -125,10 +125,71 @@ export interface Settlement {
   amount: Cents;
 }
 
-export const CURRENT_VERSION = 3;
+export interface HousePlan {
+  price: Cents;
+  downPct: number;
+  loan: 'conventional' | 'fha';
+  place: 'philly' | 'suburb';
+  /** Monthly HOA or condo fee. */
+  hoa: Cents;
+  /** Both of you together, before taxes, per year. */
+  grossIncome: Cents;
+  /** Monthly payments on car loans, cards and other debts (not student loans). */
+  otherDebts: Cents;
+  studentBalance: Cents;
+  /** Current monthly student loan payment (can be $0 on an income-driven plan). */
+  studentPayment: Cents;
+  householdSize: number;
+  creditOk: boolean | null; // 660 or higher?
+  propertyType: 'house' | 'condo';
+  firstTime: boolean;
+  /** The savings goal this house plan fills. */
+  goalId?: string;
+}
+
+export interface LeavePlan { paidDays: number; unpaidWeeks: number; dailyPay: Cents }
+
+export interface KidsPlan {
+  dueDate?: string;
+  /** Your own childcare quote per year; 0 = use the PA average. */
+  careCost: Cents;
+  leave: { a: LeavePlan; b: LeavePlan };
+  sameEmployer: boolean;
+}
+
+export interface FilingPlan {
+  agi: { a: Cents; b: Cents };
+  loans: { a: Cents; b: Cents };
+  /** 10-year standard payment per month (the most IBR ever charges). */
+  standard: { a: Cents; b: Cents };
+  dependents: number;
+  plan: 'rap' | 'ibr';
+  /** Extra tax per year from filing separately, from tax software or a preparer. */
+  extraTax: Cents;
+}
+
+export interface NudgePlan {
+  payday: { frequency: 'weekly' | 'biweekly' | 'semimonthly' | 'monthly'; next: string } | null;
+  /** Goal -> amount to move each week. */
+  weekly: Record<string, Cents>;
+  /** "Save more at our next raise": added to the goal's weekly amount when a raise is logged. */
+  raise: { goalId: string; extraWeekly: Cents } | null;
+}
+
+/** Planner inputs. Each part syncs on its own. */
+export interface Plans {
+  house?: HousePlan;
+  kids?: KidsPlan;
+  filing?: FilingPlan;
+  nudges?: NudgePlan;
+  /** Your own numbers in place of the built-in figures (see figures.ts). */
+  figures?: Record<string, number>;
+}
+
+export const CURRENT_VERSION = 4;
 
 export interface AppState {
-  version: 3;
+  version: 4;
   accounts: Account[];
   categories: Category[];
   transactions: Transaction[];
@@ -138,6 +199,7 @@ export interface AppState {
   goals: Goal[];
   rules: Rule[];
   settlements: Settlement[];
+  plans: Plans;
   settings: Settings;
   meta: Meta;
 }

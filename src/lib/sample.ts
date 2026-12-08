@@ -74,6 +74,8 @@ export function sampleState(today = todayISO()): AppState {
     { id: 'g3', name: 'Baby fund (demo)', target: 5_000_00, saved: 400_00 },
   ];
   s.settings.leftoverGoalId = 'g1';
+  s.plans.house = { price: 300_000_00, downPct: 5, loan: 'conventional', place: 'philly', hoa: 0, grossIncome: 128_000_00, otherDebts: 40_00, studentBalance: 40_400_00, studentPayment: 0, householdSize: 2, creditOk: true, propertyType: 'house', firstTime: true, goalId: 'g1' };
+  s.plans.nudges = { payday: null, weekly: { g1: 150_00 }, raise: null };
   s.settings.extraDebtPayment = 100_00;
   return s;
 }

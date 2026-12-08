@@ -38,7 +38,7 @@ export const defaultCategories: Category[] = [
 for (const c of defaultCategories) c.flexible = FLEXIBLE_IDS.includes(c.id);
 
 export const emptyState = (): AppState => ({
-  version: 3,
+  version: 4,
   accounts: [],
   categories: defaultCategories,
   transactions: [],
@@ -58,6 +58,7 @@ export const emptyState = (): AppState => ({
     { id: 'r9', match: 'online transfer', categoryId: 'transfer' },
   ],
   settlements: [],
+  plans: {},
   settings: { extraDebtPayment: 0, strategy: 'avalanche', theme: 'system', leftoverGoalId: null, people: { a: 'Partner 1', b: 'Partner 2' }, split: 'off', incomes: { a: 0, b: 0 }, funMoney: 0 },
   meta: {},
 });

@@ -32,6 +32,7 @@ export function toRecords(s: AppState): RecordMap {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { theme, ...shared } = s.settings;
   m.set('settings', canonical(shared));
+  for (const [k, v] of Object.entries(s.plans)) if (v !== undefined) m.set(`plan:${k}`, canonical(v));
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { lastBackup, ...sharedMeta } = s.meta;
   m.set('meta', canonical(sharedMeta));
@@ -40,7 +41,7 @@ export function toRecords(s: AppState): RecordMap {
 
 /** Rebuild state from records, keeping this device's own settings from `local`. */
 export function fromRecords(m: RecordMap, local: AppState): AppState {
-  const out: AppState = { ...local, budget: {} };
+  const out: AppState = { ...local, budget: {}, plans: {} };
   for (const [, field] of LISTS) (out as unknown as Record<string, unknown[]>)[field] = [];
   const order = new Map<string, number>();
   for (const [prefix, field] of LISTS) {
@@ -52,6 +53,7 @@ export function fromRecords(m: RecordMap, local: AppState): AppState {
     const [prefix, ...rest] = key.split(':');
     const id = rest.join(':');
     if (prefix === 'budget') out.budget[id] = JSON.parse(json);
+    else if (prefix === 'plan') (out.plans as Record<string, unknown>)[id] = JSON.parse(json);
     else if (key === 'settings') out.settings = { ...local.settings, ...JSON.parse(json), theme: local.settings.theme };
     else if (key === 'meta') out.meta = { ...JSON.parse(json), lastBackup: local.meta.lastBackup };
     else {

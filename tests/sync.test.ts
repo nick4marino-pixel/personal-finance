@@ -155,3 +155,14 @@ describe('stability', () => {
     expect(b.settings.theme).toBe('system');
   });
 });
+
+describe('plans sync', () => {
+  it('each plan is its own record and comes back the same', () => {
+    const s = sampleState('2026-12-08');
+    s.plans = { figures: { rate: 6.5 }, nudges: { payday: null, weekly: { g1: 25_00 }, raise: null } };
+    const m = toRecords(s);
+    expect(m.has('plan:figures')).toBe(true);
+    expect(m.has('plan:nudges')).toBe(true);
+    expect(fromRecords(m, { ...s, plans: {} }).plans).toEqual(s.plans);
+  });
+});

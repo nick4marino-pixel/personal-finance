@@ -198,3 +198,21 @@ th, td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: mid
 .step-nav button { min-width: 120px; }
 .checkin-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .checkin-card .title { font-weight: 600; }
+
+/* Planners */
+.figures .label { font-weight: 500; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.figures a { color: var(--accent); }
+.fig-input { display: flex; align-items: center; gap: 4px; flex: none; }
+.fig-input input { width: 96px; text-align: right; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fields label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.fields label > input, .fields label > select { color: var(--text); }
+.fields .wide { grid-column: 1 / -1; }
+.breakdown li { min-height: 40px; }
+.total-row { font-weight: 700; }
+.note { color: var(--muted); font-size: 13px; }
+.choice { display: flex; gap: 6px; flex-wrap: wrap; }
+.choice button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+@media (min-width: 720px) { .fields { grid-template-columns: repeat(4, 1fr); } }
+.fields .money-input { width: 100%; }
+.breakdown .main { display: flex; flex-direction: column; }

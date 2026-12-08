@@ -1,0 +1,799 @@
+{
+ "version": 3,
+ "accounts": [
+  {
+   "id": "chk",
+   "name": "Checking (demo)",
+   "kind": "checking",
+   "balance": 245000,
+   "csvMap": {
+    "date": "Date",
+    "payee": "Description",
+    "amount": "Amount"
+   }
+  },
+  {
+   "id": "sav",
+   "name": "Savings (demo)",
+   "kind": "savings",
+   "balance": 310000
+  },
+  {
+   "id": "cc",
+   "name": "Credit card (demo)",
+   "kind": "credit",
+   "balance": 128000,
+   "owner": "a"
+  }
+ ],
+ "categories": [
+  {
+   "id": "income",
+   "name": "Paycheck",
+   "group": "Income",
+   "isIncome": true,
+   "flexible": false
+  },
+  {
+   "id": "income-other",
+   "name": "Other income",
+   "group": "Income",
+   "isIncome": true,
+   "flexible": false
+  },
+  {
+   "id": "rent",
+   "name": "Rent / mortgage",
+   "group": "Needs",
+   "isIncome": false,
+   "flexible": false
+  },
+  {
+   "id": "utilities",
+   "name": "Utilities",
+   "group": "Needs",
+   "isIncome": false,
+   "flexible": false
+  },
+  {
+   "id": "phone",
+   "name": "Phone & internet",
+   "group": "Needs",
+   "isIncome": false,
+   "flexible": false
+  },
+  {
+   "id": "groceries",
+   "name": "Groceries",
+   "group": "Needs",
+   "isIncome": false,
+   "flexible": true
+  },
+  {
+   "id": "transport",
+   "name": "Gas & transit",
+   "group": "Needs",
+   "isIncome": false,
+   "flexible": true
+  },
+  {
+   "id": "car",
+   "name": "Car insurance & upkeep",
+   "group": "Needs",
+   "isIncome": false,
+   "flexible": false
+  },
+  {
+   "id": "health",
+   "name": "Health",
+   "group": "Needs",
+   "isIncome": false,
+   "flexible": true
+  },
+  {
+   "id": "classroom",
+   "name": "Classroom supplies",
+   "group": "Needs",
+   "isIncome": false,
+   "flexible": true
+  },
+  {
+   "id": "dining",
+   "name": "Dining out",
+   "group": "Wants",
+   "isIncome": false,
+   "flexible": true
+  },
+  {
+   "id": "shopping",
+   "name": "Shopping",
+   "group": "Wants",
+   "isIncome": false,
+   "flexible": true
+  },
+  {
+   "id": "subscriptions",
+   "name": "Subscriptions",
+   "group": "Wants",
+   "isIncome": false,
+   "flexible": false
+  },
+  {
+   "id": "fun",
+   "name": "Entertainment",
+   "group": "Wants",
+   "isIncome": false,
+   "flexible": true
+  },
+  {
+   "id": "gifts",
+   "name": "Gifts",
+   "group": "Wants",
+   "isIncome": false,
+   "flexible": true
+  },
+  {
+   "id": "student-loans",
+   "name": "Student loans",
+   "group": "Savings & Debt",
+   "isIncome": false,
+   "flexible": false
+  },
+  {
+   "id": "debt",
+   "name": "Other debt payments",
+   "group": "Savings & Debt",
+   "isIncome": false,
+   "flexible": false
+  },
+  {
+   "id": "emergency",
+   "name": "Emergency fund",
+   "group": "Savings & Debt",
+   "isIncome": false,
+   "flexible": false
+  },
+  {
+   "id": "wedding",
+   "name": "Wedding fund",
+   "group": "Savings & Debt",
+   "isIncome": false,
+   "flexible": false
+  },
+  {
+   "id": "retirement",
+   "name": "Retirement (403b/IRA)",
+   "group": "Savings & Debt",
+   "isIncome": false,
+   "flexible": false
+  },
+  {
+   "id": "transfer",
+   "name": "Transfers & card payments",
+   "group": "Transfers",
+   "isIncome": false,
+   "flexible": false
+  },
+  {
+   "id": "fun-a",
+   "name": "Fun money (Alex)",
+   "group": "Fun money",
+   "isIncome": false,
+   "flexible": false
+  },
+  {
+   "id": "fun-b",
+   "name": "Fun money (Sam)",
+   "group": "Fun money",
+   "isIncome": false,
+   "flexible": false
+  }
+ ],
+ "transactions": [
+  {
+   "id": "demo-0",
+   "date": "2026-10-01",
+   "payee": "District payroll",
+   "amount": 215000,
+   "categoryId": "income",
+   "accountId": "chk",
+   "owner": "b"
+  },
+  {
+   "id": "demo-1",
+   "date": "2026-10-15",
+   "payee": "District payroll",
+   "amount": 215000,
+   "categoryId": "income",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-2",
+   "date": "2026-10-01",
+   "payee": "Rent",
+   "amount": -145000,
+   "categoryId": "rent",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-3",
+   "date": "2026-10-05",
+   "payee": "PECO",
+   "amount": -10900,
+   "categoryId": "utilities",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-4",
+   "date": "2026-10-06",
+   "payee": "Phone & internet",
+   "amount": -11000,
+   "categoryId": "phone",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-5",
+   "date": "2026-10-03",
+   "payee": "Giant",
+   "amount": -14237,
+   "categoryId": "groceries",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-6",
+   "date": "2026-10-12",
+   "payee": "Acme",
+   "amount": -9810,
+   "categoryId": "groceries",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-7",
+   "date": "2026-10-08",
+   "payee": "Wawa",
+   "amount": -4520,
+   "categoryId": "transport",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-8",
+   "date": "2026-10-10",
+   "payee": "Netflix",
+   "amount": -1549,
+   "categoryId": "subscriptions",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-9",
+   "date": "2026-10-10",
+   "payee": "Spotify",
+   "amount": -1199,
+   "categoryId": "subscriptions",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-10",
+   "date": "2026-10-14",
+   "payee": "Streaming add-on",
+   "amount": -999,
+   "categoryId": "subscriptions",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-11",
+   "date": "2026-10-18",
+   "payee": "Dinner out",
+   "amount": -9800,
+   "categoryId": "dining",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-12",
+   "date": "2026-10-20",
+   "payee": "Amazon",
+   "amount": -9400,
+   "categoryId": "shopping",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-13",
+   "date": "2026-10-22",
+   "payee": "Student loan servicer",
+   "amount": -21000,
+   "categoryId": "student-loans",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-14",
+   "date": "2026-10-25",
+   "payee": "Transfer to savings",
+   "amount": -20000,
+   "categoryId": "emergency",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-15",
+   "date": "2026-10-26",
+   "payee": "Card payment",
+   "amount": -45000,
+   "categoryId": "transfer",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-16",
+   "date": "2026-10-26",
+   "payee": "Payment thank you",
+   "amount": 45000,
+   "categoryId": "transfer",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-17",
+   "date": "2026-11-01",
+   "payee": "District payroll",
+   "amount": 215000,
+   "categoryId": "income",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-18",
+   "date": "2026-11-15",
+   "payee": "District payroll",
+   "amount": 215000,
+   "categoryId": "income",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-19",
+   "date": "2026-11-01",
+   "payee": "Rent",
+   "amount": -145000,
+   "categoryId": "rent",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-20",
+   "date": "2026-11-05",
+   "payee": "PECO",
+   "amount": -10200,
+   "categoryId": "utilities",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-21",
+   "date": "2026-11-06",
+   "payee": "Phone & internet",
+   "amount": -11000,
+   "categoryId": "phone",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-22",
+   "date": "2026-11-03",
+   "payee": "Giant",
+   "amount": -14237,
+   "categoryId": "groceries",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-23",
+   "date": "2026-11-12",
+   "payee": "Acme",
+   "amount": -9810,
+   "categoryId": "groceries",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-24",
+   "date": "2026-11-08",
+   "payee": "Wawa",
+   "amount": -4520,
+   "categoryId": "transport",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-25",
+   "date": "2026-11-10",
+   "payee": "Netflix",
+   "amount": -1549,
+   "categoryId": "subscriptions",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-26",
+   "date": "2026-11-10",
+   "payee": "Spotify",
+   "amount": -1199,
+   "categoryId": "subscriptions",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-27",
+   "date": "2026-11-14",
+   "payee": "Streaming add-on",
+   "amount": -999,
+   "categoryId": "subscriptions",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-28",
+   "date": "2026-11-18",
+   "payee": "Dinner out",
+   "amount": -8300,
+   "categoryId": "dining",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-29",
+   "date": "2026-11-20",
+   "payee": "Amazon",
+   "amount": -7400,
+   "categoryId": "shopping",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-30",
+   "date": "2026-11-22",
+   "payee": "Student loan servicer",
+   "amount": -21000,
+   "categoryId": "student-loans",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-31",
+   "date": "2026-11-25",
+   "payee": "Transfer to savings",
+   "amount": -20000,
+   "categoryId": "emergency",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-32",
+   "date": "2026-11-26",
+   "payee": "Card payment",
+   "amount": -45000,
+   "categoryId": "transfer",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-33",
+   "date": "2026-11-26",
+   "payee": "Payment thank you",
+   "amount": 45000,
+   "categoryId": "transfer",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-34",
+   "date": "2026-12-01",
+   "payee": "District payroll",
+   "amount": 215000,
+   "categoryId": "income",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-36",
+   "date": "2026-12-01",
+   "payee": "Rent",
+   "amount": -145000,
+   "categoryId": "rent",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-37",
+   "date": "2026-12-05",
+   "payee": "PECO",
+   "amount": -9500,
+   "categoryId": "utilities",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-38",
+   "date": "2026-12-06",
+   "payee": "Phone & internet",
+   "amount": -11000,
+   "categoryId": "phone",
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-39",
+   "date": "2026-12-03",
+   "payee": "Giant",
+   "amount": -14237,
+   "categoryId": "groceries",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-41",
+   "date": "2026-12-08",
+   "payee": "Wawa",
+   "amount": -4520,
+   "categoryId": "transport",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-51",
+   "date": "2026-12-02",
+   "payee": "SQ *CORNER COFFEE 4410",
+   "amount": -525,
+   "categoryId": null,
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-52",
+   "date": "2026-12-07",
+   "payee": "SQ *CORNER COFFEE 4410",
+   "amount": -675,
+   "categoryId": null,
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-53",
+   "date": "2026-12-06",
+   "payee": "POS HARDWARE STORE #12",
+   "amount": -2340,
+   "categoryId": null,
+   "accountId": "chk"
+  },
+  {
+   "id": "demo-54",
+   "date": "2026-12-04",
+   "payee": "Record store",
+   "amount": -2200,
+   "categoryId": "fun-a",
+   "accountId": "cc"
+  },
+  {
+   "id": "demo-55",
+   "date": "2026-12-05",
+   "payee": "Climbing gym",
+   "amount": -1800,
+   "categoryId": "fun-b",
+   "accountId": "chk"
+  }
+ ],
+ "budget": {
+  "2026-10": {
+   "rent": 145000,
+   "utilities": 11000,
+   "phone": 11000,
+   "groceries": 28000,
+   "transport": 8000,
+   "subscriptions": 4000,
+   "dining": 8000,
+   "shopping": 7500,
+   "student-loans": 21000,
+   "emergency": 30000,
+   "wedding": 25000
+  },
+  "2026-11": {
+   "rent": 145000,
+   "utilities": 11000,
+   "phone": 11000,
+   "groceries": 28000,
+   "transport": 8000,
+   "subscriptions": 4000,
+   "dining": 8000,
+   "shopping": 7500,
+   "student-loans": 21000,
+   "emergency": 30000,
+   "wedding": 25000
+  },
+  "2026-12": {
+   "rent": 145000,
+   "utilities": 11000,
+   "phone": 11000,
+   "groceries": 28000,
+   "transport": 8000,
+   "subscriptions": 4000,
+   "dining": 8000,
+   "shopping": 7500,
+   "student-loans": 21000,
+   "emergency": 30000,
+   "wedding": 25000
+  }
+ },
+ "bills": [
+  {
+   "id": "b1",
+   "name": "Rent",
+   "amount": 145000,
+   "frequency": "monthly",
+   "nextDue": "2027-01-01",
+   "categoryId": "rent",
+   "autopay": false,
+   "isSubscription": false
+  },
+  {
+   "id": "b2",
+   "name": "Electric",
+   "amount": 10500,
+   "frequency": "monthly",
+   "nextDue": "2027-01-05",
+   "categoryId": "utilities",
+   "autopay": true,
+   "isSubscription": false
+  },
+  {
+   "id": "b3",
+   "name": "Phone & internet",
+   "amount": 11000,
+   "frequency": "monthly",
+   "nextDue": "2027-01-06",
+   "categoryId": "phone",
+   "autopay": true,
+   "isSubscription": false
+  },
+  {
+   "id": "b4",
+   "name": "Netflix",
+   "amount": 1549,
+   "frequency": "monthly",
+   "nextDue": "2026-12-10",
+   "categoryId": "subscriptions",
+   "autopay": true,
+   "isSubscription": true
+  },
+  {
+   "id": "b5",
+   "name": "Spotify",
+   "amount": 1199,
+   "frequency": "monthly",
+   "nextDue": "2026-12-10",
+   "categoryId": "subscriptions",
+   "autopay": true,
+   "isSubscription": true
+  },
+  {
+   "id": "b6",
+   "name": "Streaming add-on",
+   "amount": 999,
+   "frequency": "monthly",
+   "nextDue": "2026-12-14",
+   "categoryId": "subscriptions",
+   "autopay": true,
+   "isSubscription": true,
+   "audit": "review"
+  },
+  {
+   "id": "b7",
+   "name": "Car insurance",
+   "amount": 64000,
+   "frequency": "yearly",
+   "nextDue": "2027-02-15",
+   "categoryId": "car",
+   "autopay": false,
+   "isSubscription": false
+  }
+ ],
+ "debts": [
+  {
+   "id": "d1",
+   "name": "Credit card (demo)",
+   "balance": 128000,
+   "apr": 24.99,
+   "minPayment": 4000
+  },
+  {
+   "id": "d2",
+   "name": "Private student loan (demo)",
+   "balance": 840000,
+   "apr": 7.5,
+   "minPayment": 12000
+  },
+  {
+   "id": "d3",
+   "name": "Federal student loans (demo)",
+   "balance": 3200000,
+   "apr": 5.5,
+   "minPayment": 21000,
+   "forgivenessTrack": true,
+   "note": "PSLF: keep making qualifying payments; do not prepay."
+  }
+ ],
+ "goals": [
+  {
+   "id": "g1",
+   "name": "House down payment (demo)",
+   "target": 4000000,
+   "saved": 651000,
+   "targetDate": "2029-06-01",
+   "createdAt": "2026-06-01"
+  },
+  {
+   "id": "g2",
+   "name": "Emergency fund (demo)",
+   "target": 900000,
+   "saved": 310000,
+   "targetDate": "2027-12-01",
+   "createdAt": "2026-09-01"
+  },
+  {
+   "id": "g3",
+   "name": "Baby fund (demo)",
+   "target": 500000,
+   "saved": 40000
+  }
+ ],
+ "rules": [
+  {
+   "id": "r1",
+   "match": "payroll",
+   "categoryId": "income"
+  },
+  {
+   "id": "r2",
+   "match": "netflix",
+   "categoryId": "subscriptions"
+  },
+  {
+   "id": "r3",
+   "match": "spotify",
+   "categoryId": "subscriptions"
+  },
+  {
+   "id": "r4",
+   "match": "giant",
+   "categoryId": "groceries"
+  },
+  {
+   "id": "r5",
+   "match": "acme",
+   "categoryId": "groceries"
+  },
+  {
+   "id": "r6",
+   "match": "wawa",
+   "categoryId": "transport"
+  },
+  {
+   "id": "r7",
+   "match": "septa",
+   "categoryId": "transport"
+  },
+  {
+   "id": "r8",
+   "match": "payment thank you",
+   "categoryId": "transfer"
+  },
+  {
+   "id": "r9",
+   "match": "online transfer",
+   "categoryId": "transfer"
+  }
+ ],
+ "settlements": [
+  {
+   "id": "st1",
+   "date": "2026-12-05",
+   "from": "b",
+   "amount": 1234
+  }
+ ],
+ "settings": {
+  "extraDebtPayment": 10000,
+  "strategy": "avalanche",
+  "theme": "system",
+  "leftoverGoalId": "g1",
+  "people": {
+   "a": "Alex (demo)",
+   "b": "Sam (demo)"
+  },
+  "split": "equal",
+  "incomes": {
+   "a": 0,
+   "b": 0
+  },
+  "funMoney": 7500
+ },
+ "meta": {
+  "leftovers": {
+   "2026-11-30": {
+    "goalId": "g1",
+    "amount": 1000
+   }
+  },
+  "lastCheckIn": "2026-12-06",
+  "lastBackup": "2026-12-07T10:00:00.000Z"
+ }
+}

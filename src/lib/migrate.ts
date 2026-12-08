@@ -36,6 +36,11 @@ export function migrate(raw: unknown, today = todayISO()): AppState {
     s = { ...s, version: 3, categories: [...cats, ...add], settlements: s.settlements ?? [], settings: { ...base.settings, ...(s.settings ?? {}) } };
   }
 
+  if (s.version === 3) {
+    // v3 → v4: planner inputs (house, kids, filing, savings nudges). Nothing else changes.
+    s = { ...s, version: 4, plans: s.plans ?? {} };
+  }
+
   // Fill anything still missing, without overwriting what was saved.
   return {
     ...base,
@@ -50,7 +55,8 @@ export function migrate(raw: unknown, today = todayISO()): AppState {
     rules: s.rules ?? base.rules,
     budget: s.budget ?? {},
     settlements: s.settlements ?? [],
+    plans: s.plans && typeof s.plans === 'object' ? s.plans : {},
     categories: s.categories?.length ? s.categories : base.categories,
-    version: 3,
+    version: 4,
   };
 }
