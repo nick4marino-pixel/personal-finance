@@ -10,13 +10,14 @@ import { Bills } from './views/Bills';
 import { Debts } from './views/Debts';
 import { Goals } from './views/Goals';
 import { Settings } from './views/Settings';
+import { CheckIn } from './views/CheckIn';
 import { IconBills, IconBudget, IconChevron, IconHome, IconMore, IconSpending } from './views/icons';
 import { UpdatePrompt } from './views/UpdatePrompt';
 import { useSync } from './lib/sync/useSync';
 import { joinHousehold, readPairingFromHash } from './lib/sync/pairing';
 import { timeAgo } from './lib/backup';
 
-type Tab = 'Home' | 'Budget' | 'Spending' | 'Bills' | 'More' | 'Goals' | 'Debts' | 'Settings';
+type Tab = 'Check-in' | 'Home' | 'Budget' | 'Spending' | 'Bills' | 'More' | 'Goals' | 'Debts' | 'Settings';
 const mainTabs: { id: Tab; icon: ComponentType }[] = [
   { id: 'Home', icon: IconHome },
   { id: 'Budget', icon: IconBudget },
@@ -69,7 +70,7 @@ export default function App() {
   }
   const isEmpty = !state.accounts.length && !state.transactions.length && !state.bills.length;
   const hasMonth = tab === 'Budget' || tab === 'Spending';
-  const title = tab === 'Home' ? 'Money Hub' : tab;
+  const title = tab === 'Home' ? 'Money Hub' : tab === 'Check-in' ? 'Weekly check-in' : tab;
 
   return (
     <div className="app">
@@ -115,6 +116,7 @@ export default function App() {
         ) : (
           <>
             {tab === 'Home' && <Dashboard state={state} go={setTab} update={update} />}
+            {tab === 'Check-in' && <CheckIn state={state} update={update} go={setTab} />}
             {tab === 'Budget' && <Budget state={state} update={update} month={month} />}
             {tab === 'Spending' && <Transactions state={state} update={update} month={month} />}
             {tab === 'Bills' && <Bills state={state} update={update} />}

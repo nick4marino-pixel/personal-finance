@@ -1,12 +1,13 @@
 import type { AppState } from '../lib/types';
 import { savingsInsights } from '../lib/insights';
-import { addDays, goalStatus, nextMilestone, weekSummary } from '../lib/week';
-import { daysBetween, monthOf, occurrences, todayISO } from '../lib/dates';
+import { goalStatus, nextMilestone, weekSummary } from '../lib/week';
+import { daysBetween, monthOf, todayISO } from '../lib/dates';
+import { billsDue, checkInDue, dayLabel } from '../lib/checkin';
 import { Card, Empty, Money, Progress } from './ui';
 import { funMoneyLeft, settleBalance } from '../lib/household';
 import { uid } from '../lib/money';
 
-type Go = (t: 'Home' | 'Budget' | 'Spending' | 'Bills' | 'Goals') => void;
+type Go = (t: 'Home' | 'Budget' | 'Spending' | 'Bills' | 'Goals' | 'Check-in') => void;
 
 const dueLabel = (days: number) => (days < 0 ? `Overdue ${-days} day${days === -1 ? '' : 's'}` : days === 0 ? 'Due today' : days === 1 ? 'Due tomorrow' : `In ${days} days`);
 
@@ -16,10 +17,8 @@ export function Dashboard({ state, go, update }: { state: AppState; go: Go; upda
   const leftoverGoal = state.goals.find((g) => g.id === state.settings.leftoverGoalId) ?? state.goals[0];
 
   // Bills: anything overdue, then everything due in the next 14 days.
-  const horizon = addDays(today, 14);
-  const overdue = state.bills.filter((b) => b.nextDue < today).map((b) => ({ b, date: b.nextDue }));
-  const upcoming = state.bills.flatMap((b) => occurrences(b.nextDue, b.frequency, today, horizon).map((date) => ({ b, date })));
-  const due = [...overdue, ...upcoming].sort((a, b) => a.date.localeCompare(b.date));
+  const due = billsDue(state.bills, today).map(({ bill, date }) => ({ b: bill, date }));
+  const ciDue = checkInDue(state, today);
   const dueTotal = due.reduce((a, d) => a + d.b.amount, 0);
 
   const fun = funMoneyLeft(state, monthOf(today));
@@ -49,6 +48,14 @@ export function Dashboard({ state, go, update }: { state: AppState; go: Go; upda
             <button className="primary" onClick={() => go('Budget')}>Plan this month</button>
           </>
         )}
+      </section>
+
+      <section className="card checkin-card">
+        <div>
+          <div className="title">Weekly check-in</div>
+          <div className="muted small">Last check-in: {dayLabel(state.meta.lastCheckIn, today)} · about 5 minutes</div>
+        </div>
+        <button className={ciDue && week.hasPlan ? 'primary' : ''} onClick={() => go('Check-in')}>{ciDue ? 'Start check-in' : 'Check in again'}</button>
       </section>
 
       {(state.settings.funMoney > 0 || state.settings.split !== 'off') && (

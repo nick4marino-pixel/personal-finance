@@ -181,3 +181,20 @@ th, td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: mid
   .tabbar, .toast { display: none !important; }
 }
 .list select.owner { min-height: 30px; font-size: 13px; padding: 0 6px; max-width: 120px; } .settle { margin-top: 10px; flex-wrap: wrap; }
+
+/* Weekly check-in */
+.stepper { list-style: none; display: flex; gap: 4px; padding: 0; margin: 0; }
+.stepper li { flex: 1; }
+.stepper button { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 56px; padding: 4px 0; color: var(--muted); font-size: 12px; text-decoration: none; }
+.stepper .dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--card-2); border: 1px solid var(--line); font-weight: 600; font-size: 13px; }
+.stepper li.done .dot { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.stepper li[aria-current] .dot { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.stepper li[aria-current] .name { color: var(--text); font-weight: 600; }
+.stepper .name { text-align: center; line-height: 1.2; }
+.bars { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 10px; }
+.bars .progress { margin-top: 4px; }
+.good-text { color: var(--good); }
+.step-nav { justify-content: flex-end; }
+.step-nav button { min-width: 120px; }
+.checkin-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.checkin-card .title { font-weight: 600; }

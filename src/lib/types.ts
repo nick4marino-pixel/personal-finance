@@ -125,5 +125,14 @@ export interface AppState {
   rules: Rule[];
   settlements: Settlement[];
   settings: Settings;
-  meta: { lastBackup?: string };
+  meta: Meta;
+}
+
+/** Household notes that sync between phones (except lastBackup, which is per device). */
+export interface Meta {
+  lastBackup?: string;
+  /** Day (YYYY-MM-DD) the weekly check-in was last finished, on either phone. */
+  lastCheckIn?: string;
+  /** Week start (Monday) -> what happened to that week's leftover. goalId null = rolled over. */
+  leftovers?: Record<string, { goalId: string | null; amount: Cents }>;
 }
