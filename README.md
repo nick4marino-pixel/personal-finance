@@ -1,1 +1,80 @@
-# personal-finance
+# Money Hub
+
+A private, local-first personal finance app: zero-based budget, bank/card CSV import, bills and
+subscription audit, debt payoff planner (PSLF-aware), savings goals, and a dashboard that points
+out ways to save.
+
+**Your data never leaves your computer.** It is stored in your browser's local storage. There is no
+server, no account, no bank login, and nothing is sent over the internet. Nothing personal belongs in
+this repository.
+
+## Use it
+
+You need [Node.js](https://nodejs.org) 20 or newer (one-time install).
+
+```bash
+npm install
+npm run dev        # opens at http://localhost:5173, live while you edit
+```
+
+Or build a single file you can double-click, with no server needed:
+
+```bash
+npm run build      # creates dist/index.html
+```
+
+Open `dist/index.html` in Chrome, Edge or Firefox and bookmark it. Always open the **same file in the
+same browser**, because each browser (and each file location) keeps its own data.
+
+## First-time setup (about 15 minutes)
+
+1. **Settings → Accounts.** Add each account by nickname (for example "Checking" and "Credit card")
+   with today's balance. Never type account or card numbers.
+2. **Transactions → Import.** On your bank's and card's websites, download the last 2–3 months of
+   activity as CSV. Pick the account, choose the file, check the preview (spending should be red),
+   and import. Re-importing overlapping dates is safe: duplicates are skipped.
+3. **Categorize.** Tick "Only uncategorized" and pick a category for each. Each pick creates a rule,
+   so next month's import categorizes most transactions automatically.
+4. **Budget.** Click "Fill empty lines from 3-month average", then adjust until **Left to assign** is
+   $0. Every dollar gets a job: bills, spending, debt, savings.
+5. **Bills.** Add recurring bills and subscriptions. Mark each subscription Keep / Review / Cancel.
+6. **Debts and Goals.** Add balances, APRs and minimums; set an extra monthly payment. Mark federal
+   loans you're pursuing PSLF on as "forgiveness track".
+
+## Weekly routine (10 minutes, pairs with the Sunday bills check)
+
+1. Import new CSVs from checking and the credit card.
+2. Categorize anything left uncategorized.
+3. Glance at the Dashboard: overspent categories, upcoming bills, "Ways to save".
+4. Click **Paid** on bills you've paid.
+5. **Settings → Download backup** and keep it somewhere private (not in this repo).
+
+## How it works
+
+| Feature | Method |
+| --- | --- |
+| Budget | Zero-based / envelope (the approach used by YNAB and Actual Budget). Unspent money in a category rolls into next month; unassigned income rolls into "Left to assign". |
+| Transfers | Credit card payments and moves between your own accounts go in "Transfers & card payments", which counts as neither income nor spending. |
+| Debts | Month-by-month simulation of avalanche (highest APR first, least interest) or snowball (smallest balance first). Forgiveness-track loans are excluded from extra payments. |
+| Import | Reads common CSV layouts: one signed Amount column, or separate Debit/Credit columns. Column guesses can be changed before importing. |
+| Savings tips | Subscription totals, money saved by cancelling, overspent categories, "wants" above your 3-month average, unassigned income, high-interest debt. |
+
+Money is stored as integer cents to avoid rounding errors.
+
+## Develop
+
+```bash
+npm test           # unit tests for budget math, CSV import, debt payoff, dates
+npm run lint
+```
+
+Code map: `src/lib/` holds pure logic (no React) and is what the tests cover; `src/views/` holds one
+component per tab. See `docs/RESEARCH.md` for the research and design decisions behind it.
+
+## Ideas for later
+
+- Automatic bank sync through [SimpleFIN Bridge](https://beta-bridge.simplefin.org/) (about $15/year,
+  read-only), which would replace CSV downloads.
+- Charts of spending and net worth over time.
+- Encrypted sync between computers and phone.
+- Import from the existing Google Sheets tracker.

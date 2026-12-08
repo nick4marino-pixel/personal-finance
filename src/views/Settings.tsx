@@ -1,0 +1,126 @@
+import { useState } from 'react';
+import type { AccountKind, AppState } from '../lib/types';
+import { emptyState } from '../lib/defaults';
+import { sampleState } from '../lib/sample';
+import { exportJson, importJson } from '../lib/store';
+import { parseMoney, uid } from '../lib/money';
+import { todayISO } from '../lib/dates';
+import { Card, Empty, MoneyInput } from './ui';
+
+type Update = (fn: (s: AppState) => AppState) => void;
+const kinds: AccountKind[] = ['checking', 'savings', 'credit', 'loan', 'investment', 'cash'];
+
+export function Settings({ state, update, replace }: { state: AppState; update: Update; replace: (s: AppState) => void }) {
+  const [a, setA] = useState({ name: '', kind: 'checking' as AccountKind, balance: '' });
+  const [rule, setRule] = useState({ match: '', categoryId: state.categories[0]?.id ?? '' });
+  const [cat, setCat] = useState({ name: '', group: 'Wants' });
+  const [msg, setMsg] = useState('');
+
+  const download = () => {
+    const blob = new Blob([exportJson(state)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `money-hub-backup-${todayISO()}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+  const restore = async (f: File) => {
+    try {
+      replace(importJson(await f.text()));
+      setMsg('Backup restored.');
+    } catch (e) {
+      setMsg((e as Error).message);
+    }
+  };
+  const groups = [...new Set(state.categories.map((c) => c.group))];
+
+  return (
+    <div className="stack">
+      <Card title="Accounts">
+        {state.accounts.length ? (
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th className="num">Balance (owed, for cards/loans)</th><th /></tr></thead>
+            <tbody>
+              {state.accounts.map((x) => (
+                <tr key={x.id}>
+                  <td>{x.name}</td><td>{x.kind}</td>
+                  <td className="num"><MoneyInput label={`${x.name} balance`} value={x.balance} onChange={(c) => update((s) => ({ ...s, accounts: s.accounts.map((y) => (y.id === x.id ? { ...y, balance: c } : y)) }))} /></td>
+                  <td><button className="link" aria-label={`Delete ${x.name}`} onClick={() => update((s) => ({ ...s, accounts: s.accounts.filter((y) => y.id !== x.id) }))}>✕</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : <Empty>No accounts yet. Add your checking account and credit card to start importing.</Empty>}
+        <div className="form-row">
+          <input placeholder="Nickname, e.g. Main checking" value={a.name} onChange={(e) => setA({ ...a, name: e.target.value })} />
+          <select value={a.kind} onChange={(e) => setA({ ...a, kind: e.target.value as AccountKind })}>{kinds.map((k) => <option key={k}>{k}</option>)}</select>
+          <input placeholder="Current balance" inputMode="decimal" value={a.balance} onChange={(e) => setA({ ...a, balance: e.target.value })} />
+          <button className="primary" onClick={() => {
+            if (!a.name) return;
+            update((s) => ({ ...s, accounts: [...s.accounts, { id: uid(), name: a.name, kind: a.kind, balance: parseMoney(a.balance) ?? 0 }] }));
+            setA({ name: '', kind: 'checking', balance: '' });
+          }}>Add account</button>
+        </div>
+        <p className="hint">Use nicknames only. Never type account or card numbers into this app.</p>
+      </Card>
+
+      <Card title="Auto-categorize rules">
+        <table>
+          <tbody>
+            {state.rules.map((r) => (
+              <tr key={r.id}>
+                <td>Payee contains "<strong>{r.match}</strong>"</td>
+                <td>{state.categories.find((c) => c.id === r.categoryId)?.name}</td>
+                <td><button className="link" aria-label={`Delete rule ${r.match}`} onClick={() => update((s) => ({ ...s, rules: s.rules.filter((x) => x.id !== r.id) }))}>✕</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="form-row">
+          <input placeholder="Payee contains…" value={rule.match} onChange={(e) => setRule({ ...rule, match: e.target.value })} />
+          <select value={rule.categoryId} onChange={(e) => setRule({ ...rule, categoryId: e.target.value })}>
+            {state.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+          <button onClick={() => {
+            if (!rule.match.trim()) return;
+            update((s) => ({
+              ...s,
+              rules: [...s.rules, { id: uid(), match: rule.match.trim().toLowerCase(), categoryId: rule.categoryId }],
+              transactions: s.transactions.map((t) => (!t.categoryId && t.payee.toLowerCase().includes(rule.match.trim().toLowerCase()) ? { ...t, categoryId: rule.categoryId } : t)),
+            }));
+            setRule({ ...rule, match: '' });
+          }}>Add rule</button>
+        </div>
+      </Card>
+
+      <Card title="Categories">
+        {groups.map((g) => (
+          <p key={g}><strong>{g}:</strong> {state.categories.filter((c) => c.group === g).map((c) => c.name).join(', ')}</p>
+        ))}
+        <div className="form-row">
+          <input placeholder="New category" value={cat.name} onChange={(e) => setCat({ ...cat, name: e.target.value })} />
+          <select value={cat.group} onChange={(e) => setCat({ ...cat, group: e.target.value })}>{['Needs', 'Wants', 'Savings & Debt', 'Income', 'Transfers'].map((g) => <option key={g}>{g}</option>)}</select>
+          <button onClick={() => {
+            if (!cat.name) return;
+            update((s) => ({ ...s, categories: [...s.categories, { id: uid(), name: cat.name, group: cat.group, isIncome: cat.group === 'Income' }] }));
+            setCat({ ...cat, name: '' });
+          }}>Add category</button>
+        </div>
+      </Card>
+
+      <Card title="Backup and data">
+        <p className="hint">Your data is stored only in this browser on this computer. Download a backup regularly (and before clearing browser data). Keep backups out of the GitHub repo.</p>
+        <div className="form-row">
+          <button className="primary" onClick={download}>Download backup</button>
+          <label>Restore from backup<input type="file" accept="application/json,.json" onChange={(e) => e.target.files?.[0] && restore(e.target.files[0])} /></label>
+        </div>
+        <div className="form-row">
+          <button onClick={() => replace(sampleState())}>Load demo data</button>
+          <button className="danger" onClick={() => { if (window.confirm('Erase everything in this browser? Download a backup first.')) replace(emptyState()); }}>Erase all data</button>
+        </div>
+        {msg && <p className="ok">{msg}</p>}
+      </Card>
+    </div>
+  );
+}
