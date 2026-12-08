@@ -1,102 +1,115 @@
 import type { AppState } from '../lib/types';
-import { summarizeMonth } from '../lib/budget';
 import { savingsInsights } from '../lib/insights';
-import { daysBetween, monthOf, occurrences, todayISO, monthLabel } from '../lib/dates';
-import { Card, Empty, Money, Progress, Stat } from './ui';
+import { addDays, goalStatus, nextMilestone, weekSummary } from '../lib/week';
+import { daysBetween, monthOf, occurrences, todayISO } from '../lib/dates';
+import { Card, Empty, Money, Progress } from './ui';
 
-export function Dashboard({ state }: { state: AppState; go: (t: 'Home' | 'Budget' | 'Spending' | 'Bills' | 'Goals') => void }) {
-  const month = monthOf(todayISO());
-  const sum = summarizeMonth(state, month);
+type Go = (t: 'Home' | 'Budget' | 'Spending' | 'Bills' | 'Goals') => void;
+
+const dueLabel = (days: number) => (days < 0 ? `Overdue ${-days} day${days === -1 ? '' : 's'}` : days === 0 ? 'Due today' : days === 1 ? 'Due tomorrow' : `In ${days} days`);
+
+export function Dashboard({ state, go }: { state: AppState; go: Go }) {
   const today = todayISO();
-  const in30 = (() => { const d = new Date(); d.setDate(d.getDate() + 30); return todayISO(d); })();
-  const upcoming = state.bills
-    .flatMap((b) => occurrences(b.nextDue, b.frequency, today, in30).map((date) => ({ b, date })))
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const upcomingTotal = upcoming.reduce((a, u) => a + u.b.amount, 0);
+  const week = weekSummary(state, today);
+  const leftoverGoal = state.goals.find((g) => g.id === state.settings.leftoverGoalId) ?? state.goals[0];
 
-  const assets = state.accounts.filter((a) => !['credit', 'loan'].includes(a.kind)).reduce((s, a) => s + a.balance, 0);
-  const liabilities =
-    state.accounts.filter((a) => ['credit', 'loan'].includes(a.kind)).reduce((s, a) => s + a.balance, 0) +
-    state.debts.filter((d) => !state.accounts.some((a) => a.name === d.name)).reduce((s, d) => s + d.balance, 0);
+  // Bills: anything overdue, then everything due in the next 14 days.
+  const horizon = addDays(today, 14);
+  const overdue = state.bills.filter((b) => b.nextDue < today).map((b) => ({ b, date: b.nextDue }));
+  const upcoming = state.bills.flatMap((b) => occurrences(b.nextDue, b.frequency, today, horizon).map((date) => ({ b, date })));
+  const due = [...overdue, ...upcoming].sort((a, b) => a.date.localeCompare(b.date));
+  const dueTotal = due.reduce((a, d) => a + d.b.amount, 0);
 
-  const insights = savingsInsights(state, month);
-  const topSpend = [...sum.lines].filter((l) => l.spent > 0).sort((a, b) => b.spent - a.spent).slice(0, 6);
+  const insights = savingsInsights(state, monthOf(today)).filter((i) => !/budgeted .* more than you've earned|has no job yet/.test(i.text));
 
   return (
     <div className="grid">
-      <div className="stats span-all">
-        <Stat label={`Income, ${monthLabel(month)}`} value={<Money c={sum.income} />} />
-        <Stat label="Spent" value={<Money c={sum.spending} />} />
-        <Stat label="Kept" value={<Money c={sum.income - sum.spending} signed />} tone={sum.income - sum.spending >= 0 ? 'pos' : 'neg'} />
-        <Stat label="Left to assign" value={<Money c={sum.leftToAssign} signed />} tone={sum.leftToAssign < 0 ? 'neg' : undefined} />
-        <Stat label="Net worth" value={<Money c={assets - liabilities} signed />} />
-      </div>
+      <section className="card hero span-all" aria-labelledby="week-label">
+        <div id="week-label" className="label">Left to spend this week</div>
+        {week.hasPlan ? (
+          <>
+            <div className={`big ${week.left < 0 ? 'neg' : ''}`}>
+              {week.left < 0 ? <><Money c={-week.left} /> over</> : <Money c={week.left} />}
+            </div>
+            <div className="sub">
+              <Money c={week.spent} /> of <Money c={week.allowance} /> used on everyday spending · {week.daysLeft} day{week.daysLeft === 1 ? '' : 's'} left
+            </div>
+            <Progress value={week.spent} max={week.allowance} />
+            {leftoverGoal && week.left > 0 && (
+              <p className="sub">Leftover on Sunday goes to <strong>{leftoverGoal.name}</strong>.</p>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="sub">Plan your everyday spending (groceries, gas, eating out) in Budget, and this shows what's left each week.</p>
+            <button className="primary" onClick={() => go('Budget')}>Plan this month</button>
+          </>
+        )}
+      </section>
 
-      <Card title="Ways to save">
-        {insights.length ? (
-          <ul className="insights">
-            {insights.map((i, k) => (
-              <li key={k} className={i.kind}>{i.text}</li>
-            ))}
+      <Card title="Coming up" action={due.length ? <span className="muted"><Money c={dueTotal} /> in 14 days</span> : undefined}>
+        {due.length ? (
+          <ul className="list">
+            {due.map(({ b, date }) => {
+              const days = daysBetween(today, date);
+              return (
+                <li key={b.id + date}>
+                  <div className="main">
+                    <span className="title">{b.name}</span>
+                    <span className="meta">
+                      <span className={days < 0 ? 'tag warn' : days <= 3 ? 'soon' : ''}>{dueLabel(days)}</span>
+                      {b.autopay && <span className="tag">autopay</span>}
+                    </span>
+                  </div>
+                  <Money c={b.amount} />
+                </li>
+              );
+            })}
           </ul>
         ) : (
-          <Empty>Add transactions, bills and a budget to get suggestions.</Empty>
-        )}
-      </Card>
-
-      <Card title={`Bills in the next 30 days (${upcoming.length})`} action={<Money c={upcomingTotal} />}>
-        {upcoming.length ? (
-          <table>
-            <tbody>
-              {upcoming.slice(0, 10).map(({ b, date }) => {
-                const days = daysBetween(today, date);
-                return (
-                  <tr key={b.id + date}>
-                    <td>{b.name}{b.autopay && <span className="tag">autopay</span>}</td>
-                    <td className={`nowrap ${days <= 3 ? 'soon' : ''}`}>{days === 0 ? 'today' : `in ${days}d`}</td>
-                    <td className="num"><Money c={b.amount} /></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        ) : (
-          <Empty>No bills due. Add them on the Bills tab.</Empty>
-        )}
-      </Card>
-
-      <Card title="Where the money went">
-        {topSpend.length ? (
-          <table>
-            <tbody>
-              {topSpend.map((l) => {
-                return (
-                  <tr key={l.categoryId}>
-                    <td>{l.name}</td>
-                    <td className="bar-cell"><Progress value={l.spent} max={Math.max(l.assigned + l.carryover, 1)} /></td>
-                    <td className="num"><Money c={l.spent} /></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        ) : (
-          <Empty>No spending yet this month.</Empty>
+          <Empty>Nothing due in the next two weeks. Add regular bills in Bills.</Empty>
         )}
       </Card>
 
       <Card title="Goals">
         {state.goals.length ? (
-          state.goals.map((g) => (
-            <div key={g.id} className="goal-row">
-              <div className="row-between"><span>{g.name}</span><span><Money c={g.saved} /> / <Money c={g.target} /></span></div>
-              <Progress value={g.saved} max={g.target} />
-            </div>
-          ))
+          <ul className="list">
+            {state.goals.map((g) => {
+              const st = goalStatus(g, today);
+              const ms = nextMilestone(g);
+              return (
+                <li key={g.id}>
+                  <div className="main">
+                    <div className="row-between">
+                      <span className="title">{g.name}</span>
+                      {st.kind === 'done' && <span className="tag good">✓ Reached</span>}
+                      {st.kind === 'on-track' && <span className="tag good">✓ On track</span>}
+                      {st.kind === 'behind' && <span className="tag warn">Behind by <Money c={st.by} /></span>}
+                    </div>
+                    <Progress value={g.saved} max={g.target} />
+                    <span className="meta">
+                      <span><Money c={g.saved} /> of <Money c={g.target} /></span>
+                      {(st.kind === 'on-track' || st.kind === 'behind') && <span>· <Money c={st.perWeek} />/week finishes on time</span>}
+                      {st.kind === 'no-date' && <span>· {st.pct}% saved</span>}
+                      {ms && st.kind !== 'done' && <span>· next milestone <Money c={ms} /></span>}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         ) : (
-          <Empty>No goals yet.</Empty>
+          <Empty>No goals yet. Add your house, kids or emergency fund in More → Goals.</Empty>
         )}
       </Card>
+
+      {insights.length > 0 && (
+        <Card title="Ways to save">
+          <ul className="insights">
+            {insights.map((i, k) => <li key={k} className={i.kind}>{i.text}</li>)}
+          </ul>
+        </Card>
+      )}
     </div>
   );
 }

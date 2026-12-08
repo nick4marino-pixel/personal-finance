@@ -34,7 +34,7 @@ export function Bills({ state, update }: { state: AppState; update: Update }) {
       <div className="stats">
         <Stat label="Bills per month (avg)" value={<Money c={monthly} />} />
         <Stat label="Subscriptions per month" value={<Money c={subsMonthly} />} />
-        <Stat label="Saved/yr by cancelling marked subs" value={<Money c={cancelYearly} />} tone={cancelYearly ? 'pos' : undefined} />
+        <Stat label="Saved a year by cancelling" value={<Money c={cancelYearly} />} tone={cancelYearly ? 'pos' : undefined} />
       </div>
       <Card title="Add a bill or subscription">
         <div className="form-row">
@@ -83,7 +83,7 @@ export function Bills({ state, update }: { state: AppState; update: Update }) {
         ) : (
           <Empty>No bills yet.</Empty>
         )}
-        <p className="hint">"Paid" moves the bill to its next due date. Mark subscriptions Keep, Review or Cancel to run a subscription audit; the savings show up on the dashboard.</p>
+        <p className="hint">"Paid" moves a bill to its next due date. Choose keep or cancel for each subscription, and Home shows what cancelling would save.</p>
       </Card>
     </div>
   );

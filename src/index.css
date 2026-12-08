@@ -168,3 +168,5 @@ th, td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: mid
 @media (min-width: 820px) { .toast { bottom: 24px; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
 .steps { padding-left: 20px; margin: 4px 0; } .steps li { margin: 4px 0; }
+.tag { white-space: nowrap; flex: none; } .list .main .row-between .title { flex: 1; }
+.inline-check { flex-wrap: nowrap !important; gap: 8px !important; } .inline-check input { flex: none; }

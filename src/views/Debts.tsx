@@ -42,8 +42,8 @@ export function Debts({ state, update }: { state: AppState; update: Update }) {
           <label>Extra per month on top of minimums<MoneyInput label="Extra payment" value={extra} onChange={(c) => setSettings({ extraDebtPayment: c })} /></label>
           <label>Strategy
             <select value={strategy} onChange={(e) => setSettings({ strategy: e.target.value as 'avalanche' | 'snowball' })}>
-              <option value="avalanche">Avalanche: highest interest first (saves the most)</option>
-              <option value="snowball">Snowball: smallest balance first (quick wins)</option>
+              <option value="avalanche">Highest interest first (saves the most)</option>
+              <option value="snowball">Smallest balance first (quick wins)</option>
             </select>
           </label>
         </div>
@@ -55,7 +55,7 @@ export function Debts({ state, update }: { state: AppState; update: Update }) {
               ))}
             </ol>
             <p className="hint">
-              The {strategy === 'avalanche' ? 'snowball' : 'avalanche'} method would take {monthsToText(other.months)} and cost{' '}
+              The other order would take {monthsToText(other.months)} and cost{' '}
               {formatCents(other.totalInterest)} in interest, versus {formatCents(plan.totalInterest)} with your choice.
             </p>
           </>
@@ -63,21 +63,20 @@ export function Debts({ state, update }: { state: AppState; update: Update }) {
       </Card>
       <Card title="Debts">
         {state.debts.length ? (
-          <table>
-            <thead><tr><th>Name</th><th className="num">Balance</th><th className="num">APR %</th><th className="num">Minimum</th><th>Forgiveness track</th><th /></tr></thead>
-            <tbody>
-              {state.debts.map((x) => (
-                <tr key={x.id}>
-                  <td>{x.name}{x.note && <div className="muted small">{x.note}</div>}</td>
-                  <td className="num"><MoneyInput label={`${x.name} balance`} value={x.balance} onChange={(c) => patch(x.id, { balance: c })} /></td>
-                  <td className="num">{x.apr}</td>
-                  <td className="num"><Money c={x.minPayment} /></td>
-                  <td><input type="checkbox" aria-label="Forgiveness track" checked={!!x.forgivenessTrack} onChange={(e) => patch(x.id, { forgivenessTrack: e.target.checked })} /></td>
-                  <td><button className="link" aria-label={`Delete ${x.name}`} onClick={() => update((s) => ({ ...s, debts: s.debts.filter((y) => y.id !== x.id) }))}>✕</button></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="list">
+            {state.debts.map((x) => (
+              <li key={x.id}>
+                <div className="main">
+                  <span className="title">{x.name}</span>
+                  <span className="meta"><span>{x.apr}% interest · <Money c={x.minPayment} />/mo minimum</span></span>
+                  <label className="meta inline-check"><input type="checkbox" checked={!!x.forgivenessTrack} onChange={(e) => patch(x.id, { forgivenessTrack: e.target.checked })} />On a forgiveness track (PSLF)</label>
+                  {x.note && <span className="meta">{x.note}</span>}
+                </div>
+                <MoneyInput label={`${x.name} balance`} value={x.balance} onChange={(c) => patch(x.id, { balance: c })} />
+                <button className="link" aria-label={`Delete ${x.name}`} onClick={() => update((s) => ({ ...s, debts: s.debts.filter((y) => y.id !== x.id) }))}>✕</button>
+              </li>
+            ))}
+          </ul>
         ) : (
           <Empty>No debts added.</Empty>
         )}
@@ -90,7 +89,7 @@ export function Debts({ state, update }: { state: AppState; update: Update }) {
           <button className="primary" onClick={add}>Add debt</button>
         </div>
         <p className="hint">
-          Loans on a forgiveness track (like PSLF for public school teachers) are left out of the payoff plan, because paying
+          Loans on a forgiveness track (like PSLF) are left out of the payoff plan, because paying
           extra on them usually doesn't help: the remaining balance is forgiven after 120 qualifying payments. Keep making the
           required payment on an eligible plan and certify your employment each year.
         </p>

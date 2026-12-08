@@ -61,9 +61,11 @@ export function sampleState(today = todayISO()): AppState {
     { id: 'd3', name: 'Federal student loans (demo)', balance: 32_000_00, apr: 5.5, minPayment: 210_00, forgivenessTrack: true, note: 'PSLF: keep making qualifying payments; do not prepay.' },
   ];
   s.goals = [
-    { id: 'g1', name: 'Emergency fund (3 months)', target: 9_000_00, saved: 3_100_00 },
-    { id: 'g2', name: 'Wedding', target: 15_000_00, saved: 2_000_00, targetDate: '2028-03-01' },
+    { id: 'g1', name: 'House down payment (demo)', target: 40_000_00, saved: 6_500_00, targetDate: '2029-06-01', createdAt: shiftMonth(thisMonth, -6) + '-01' },
+    { id: 'g2', name: 'Emergency fund (demo)', target: 9_000_00, saved: 3_100_00, targetDate: '2027-12-01', createdAt: shiftMonth(thisMonth, -3) + '-01' },
+    { id: 'g3', name: 'Baby fund (demo)', target: 5_000_00, saved: 400_00 },
   ];
+  s.settings.leftoverGoalId = 'g1';
   s.settings.extraDebtPayment = 100_00;
   return s;
 }

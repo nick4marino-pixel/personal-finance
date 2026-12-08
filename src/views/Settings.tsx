@@ -70,24 +70,24 @@ export function Settings({ state, update, replace }: { state: AppState; update: 
       <InstallHelp />
       <Card title="Accounts">
         {state.accounts.length ? (
-          <table>
-            <thead><tr><th>Name</th><th>Type</th><th className="num">Balance (owed, for cards/loans)</th><th /></tr></thead>
-            <tbody>
-              {state.accounts.map((x) => (
-                <tr key={x.id}>
-                  <td>{x.name}</td><td>{x.kind}</td>
-                  <td className="num"><MoneyInput label={`${x.name} balance`} value={x.balance} onChange={(c) => update((s) => ({ ...s, accounts: s.accounts.map((y) => (y.id === x.id ? { ...y, balance: c } : y)) }))} /></td>
-                  <td><button className="link" aria-label={`Delete ${x.name}`} onClick={() => update((s) => ({ ...s, accounts: s.accounts.filter((y) => y.id !== x.id) }))}>✕</button></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="list">
+            {state.accounts.map((x) => (
+              <li key={x.id}>
+                <div className="main">
+                  <span className="title">{x.name}</span>
+                  <span className="meta">{x.kind}{['credit', 'loan'].includes(x.kind) ? ' · amount owed' : ''}</span>
+                </div>
+                <MoneyInput label={`${x.name} balance`} value={x.balance} onChange={(c) => update((s) => ({ ...s, accounts: s.accounts.map((y) => (y.id === x.id ? { ...y, balance: c } : y)) }))} />
+                <button className="link" aria-label={`Delete ${x.name}`} onClick={() => update((s) => ({ ...s, accounts: s.accounts.filter((y) => y.id !== x.id) }))}>✕</button>
+              </li>
+            ))}
+          </ul>
         ) : <Empty>No accounts yet. Add your checking account and credit card to start importing.</Empty>}
         <div className="form-row">
           <input placeholder="Nickname, e.g. Main checking" value={a.name} onChange={(e) => setA({ ...a, name: e.target.value })} />
           <select value={a.kind} onChange={(e) => setA({ ...a, kind: e.target.value as AccountKind })}>{kinds.map((k) => <option key={k}>{k}</option>)}</select>
           <input placeholder="Current balance" inputMode="decimal" value={a.balance} onChange={(e) => setA({ ...a, balance: e.target.value })} />
-          <button className="primary" onClick={() => {
+          <button onClick={() => {
             if (!a.name) return;
             update((s) => ({ ...s, accounts: [...s.accounts, { id: uid(), name: a.name, kind: a.kind, balance: parseMoney(a.balance) ?? 0 }] }));
             setA({ name: '', kind: 'checking', balance: '' });
@@ -97,17 +97,18 @@ export function Settings({ state, update, replace }: { state: AppState; update: 
       </Card>
 
       <Card title="Auto-categorize rules">
-        <table>
-          <tbody>
-            {state.rules.map((r) => (
-              <tr key={r.id}>
-                <td>Payee contains "<strong>{r.match}</strong>"</td>
-                <td>{state.categories.find((c) => c.id === r.categoryId)?.name}</td>
-                <td><button className="link" aria-label={`Delete rule ${r.match}`} onClick={() => update((s) => ({ ...s, rules: s.rules.filter((x) => x.id !== r.id) }))}>✕</button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <p className="hint">When a payee contains these words, its spending gets that category automatically.</p>
+        <ul className="list">
+          {state.rules.map((r) => (
+            <li key={r.id}>
+              <div className="main">
+                <span className="title">"{r.match}"</span>
+                <span className="meta">→ {state.categories.find((c) => c.id === r.categoryId)?.name}</span>
+              </div>
+              <button className="link" aria-label={`Delete rule ${r.match}`} onClick={() => update((s) => ({ ...s, rules: s.rules.filter((x) => x.id !== r.id) }))}>✕</button>
+            </li>
+          ))}
+        </ul>
         <div className="form-row">
           <input placeholder="Payee contains…" value={rule.match} onChange={(e) => setRule({ ...rule, match: e.target.value })} />
           <select value={rule.categoryId} onChange={(e) => setRule({ ...rule, categoryId: e.target.value })}>
