@@ -9,7 +9,7 @@ export interface Figure {
   id: string;
   label: string;
   value: number;
-  unit: '%' | '$' | '$/yr' | 'months';
+  unit: '%' | '$' | '$/yr' | 'months' | 'score';
   asOf: string; // YYYY-MM-DD
   source: string;
   url: string;
@@ -42,7 +42,7 @@ export const FIGURES: Figure[] = [
   { id: 'kaMax', label: 'Keystone Advantage: most it gives', value: 6_000, unit: '$', asOf: '2026-12-08', source: 'PHFA', url: PHFA_KA, who: 'program' },
   { id: 'kfitPct', label: 'K-FIT: % of price', value: 5, unit: '%', asOf: '2026-12-08', source: 'Secondary summary of PHFA K-FIT', url: 'https://www.crowdfundedwealth.com/articles/first-time-home-buyer-programs-pennsylvania-2026-phfa', verify: true, who: 'program' },
   { id: 'assetCap', label: 'PHFA help: most savings you can have left after closing', value: 50_000, unit: '$', asOf: '2026-12-08', source: 'PHFA', url: PHFA_KA, who: 'program' },
-  { id: 'creditMin', label: 'PHFA help: lowest credit score', value: 660, unit: '$', asOf: '2026-12-08', source: 'PHFA', url: PHFA_KA, who: 'program' },
+  { id: 'creditMin', label: 'PHFA help: lowest credit score', value: 660, unit: 'score', asOf: '2026-12-08', source: 'PHFA', url: PHFA_KA, who: 'program' },
   { id: 'incPhl2', label: 'PHFA income limit, Philadelphia, 1–2 people', value: 147_200, unit: '$/yr', asOf: '2026-07-01', source: 'PHFA purchase price and income limits', url: PHFA_LIMITS, who: 'program' },
   { id: 'incPhl3', label: 'PHFA income limit, Philadelphia, 3 or more', value: 171_700, unit: '$/yr', asOf: '2026-07-01', source: 'PHFA purchase price and income limits', url: PHFA_LIMITS, who: 'program' },
   { id: 'incSub2', label: 'PHFA income limit, Bucks/Chester/Delaware/Montgomery, 1–2 people', value: 122_700, unit: '$/yr', asOf: '2026-07-01', source: 'PHFA purchase price and income limits', url: PHFA_LIMITS, who: 'program' },

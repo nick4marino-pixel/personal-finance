@@ -3,6 +3,7 @@ import { comfort, comfortablePrice, defaultHousePlan, houseCosts, SCENARIOS, wee
 import { fig } from '../lib/figures';
 import { Card, Money, MoneyInput, Progress } from './ui';
 import { FigureList } from './Figures';
+import { checkPrograms, liquidSavings, type Fit } from '../lib/assistance';
 
 type Update = (fn: (s: AppState) => AppState) => void;
 
@@ -10,6 +11,12 @@ const COMFORT: Record<Comfort, { text: string; cls: string }> = {
   comfortable: { text: '✓ Comfortable', cls: 'good' },
   stretch: { text: 'A stretch', cls: 'warn' },
   over: { text: '! Over what lenders allow', cls: 'warn' },
+};
+
+const FIT: Record<Fit, { text: string; cls: string }> = {
+  likely: { text: '✓ Looks like a fit', cls: 'good' },
+  check: { text: 'Ask about it', cls: '' },
+  no: { text: '✕ Probably not', cls: 'warn' },
 };
 
 const pct = (n: number | null) => (n === null ? '–' : `${Math.round(n)}%`);
@@ -27,6 +34,9 @@ export function House({ state, update }: { state: AppState; update: Update }) {
   const setWeekly = (v: number) => goal && update((s) => ({ ...s, plans: { ...s.plans, nudges: { payday: null, raise: null, ...s.plans.nudges, weekly: { ...(s.plans.nudges?.weekly ?? {}), [goal.id]: v } } } }));
   const weeks = goal ? weeksToGoal(c.cash.total, goal.saved, weekly) : null;
   const philly = plan.place === 'philly';
+  const savingsNow = liquidSavings(state);
+  const afterClosing = Math.max(0, savingsNow - (c.cash.total - c.cash.reserves));
+  const programs = checkPrograms(plan, afterClosing, state);
 
   return (
     <div className="stack">
@@ -123,6 +133,54 @@ export function House({ state, update }: { state: AppState; update: Update }) {
         )}
       </Card>
 
+      <Card title="Help buying">
+        <div className="fields">
+          <label>People in your household
+            <select value={plan.householdSize} onChange={(e) => set({ householdSize: Number(e.target.value) })}>
+              {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+          <label>Credit scores 660 or higher?
+            <select value={plan.creditOk === null ? '' : plan.creditOk ? 'yes' : 'no'} onChange={(e) => set({ creditOk: e.target.value === '' ? null : e.target.value === 'yes' })}>
+              <option value="">Not sure</option>
+              <option value="yes">Yes, both</option>
+              <option value="no">No</option>
+            </select>
+          </label>
+          <label>First home?
+            <select value={plan.firstTime ? 'yes' : 'no'} onChange={(e) => set({ firstTime: e.target.value === 'yes' })}>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </label>
+          <label>Kind of home
+            <select value={plan.propertyType} onChange={(e) => set({ propertyType: e.target.value as HousePlan['propertyType'] })}>
+              <option value="house">House or duplex</option>
+              <option value="condo">Condo</option>
+            </select>
+          </label>
+        </div>
+        <p className="sub">
+          Checking, savings and cash now: <Money c={savingsNow} />. After paying <Money c={c.cash.total - c.cash.reserves} /> to buy, about <Money c={afterClosing} /> would be left.
+          {afterClosing > fig(state, 'assetCap') * 100 && <strong> That's over PHFA's ${fig(state, 'assetCap').toLocaleString('en-US')} limit, which would rule out their help.</strong>}
+        </p>
+        <ul className="list">
+          {programs.map((p) => (
+            <li key={p.id}>
+              <div className="main">
+                <div className="row-between">
+                  <a className="title" href={p.url} target="_blank" rel="noopener noreferrer">{p.name}</a>
+                  <span className={`tag ${FIT[p.fit].cls}`}>{FIT[p.fit].text}</span>
+                </div>
+                <span className="note">{p.what}{p.amount !== null && <> Here: about <Money c={p.amount} />.</>}</span>
+                {p.reasons.map((r) => <span key={r} className="meta">· {r}</span>)}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="note">Programs change often and may not combine. Ask your lender before counting on any of them.</p>
+      </Card>
+
       <Card title="Compare down payments">
         <ul className="list">
           {SCENARIOS.map((sc) => {
@@ -145,6 +203,7 @@ export function House({ state, update }: { state: AppState; update: Update }) {
       </Card>
 
       <FigureList state={state} update={update} ids={['rate', philly ? 'phlTransfer' : 'subTransfer', philly ? 'phlPropTax' : 'subPropTax', ...(philly ? ['phlHomestead'] : []), 'insurance', 'pmi', 'fhaUpfront', 'fhaAnnual', 'closing', 'reserves', 'dtiMax', 'fhaStudent']} />
+      <FigureList state={state} update={update} title="Help-buying numbers" ids={['kaPct', 'kaMax', 'kfitPct', 'assetCap', 'creditMin', ...(philly ? ['incPhl2', 'incPhl3', 'pfhMax', 'pfhPct'] : ['incSub2', 'incSub3'])]} />
       <p className="note">These are estimates to plan with, not advice. Your lender's Loan Estimate has the real numbers.</p>
     </div>
   );

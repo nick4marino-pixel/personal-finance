@@ -61,4 +61,4 @@ export function FigureList({ state, update, ids, title = 'Numbers this uses' }: 
   );
 }
 
-const fmt = (v: number, unit: string) => (unit === '%' ? `${v}%` : unit === 'months' ? `${v} months` : `$${v.toLocaleString('en-US')}`);
+const fmt = (v: number, unit: string) => (unit === '%' ? `${v}%` : unit === 'months' ? `${v} months` : unit === 'score' ? String(v) : `$${v.toLocaleString('en-US')}`);
