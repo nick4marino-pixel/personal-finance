@@ -16,6 +16,8 @@ export interface Category {
   name: string;
   group: string; // e.g. "Needs", "Wants", "Savings & Debt", "Income"
   isIncome?: boolean;
+  /** Everyday spending that counts toward "left to spend this week" (groceries, gas, dining...). */
+  flexible?: boolean;
 }
 
 export interface Transaction {
@@ -65,6 +67,8 @@ export interface Goal {
   target: Cents;
   saved: Cents;
   targetDate?: string; // YYYY-MM-DD
+  /** When the goal was set up; used to judge "on track". */
+  createdAt?: string; // YYYY-MM-DD
 }
 
 export interface Rule {
@@ -74,8 +78,20 @@ export interface Rule {
   categoryId: string;
 }
 
+export type Theme = 'system' | 'light' | 'dark';
+
+export interface Settings {
+  extraDebtPayment: Cents;
+  strategy: 'avalanche' | 'snowball';
+  theme: Theme;
+  /** Goal that this week's leftover spending money goes to. */
+  leftoverGoalId: string | null;
+}
+
+export const CURRENT_VERSION = 2;
+
 export interface AppState {
-  version: 1;
+  version: 2;
   accounts: Account[];
   categories: Category[];
   transactions: Transaction[];
@@ -84,5 +100,6 @@ export interface AppState {
   debts: Debt[];
   goals: Goal[];
   rules: Rule[];
-  settings: { extraDebtPayment: Cents; strategy: 'avalanche' | 'snowball' };
+  settings: Settings;
+  meta: { lastBackup?: string };
 }

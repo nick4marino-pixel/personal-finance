@@ -3,6 +3,7 @@ import type { AccountKind, AppState } from '../lib/types';
 import { emptyState } from '../lib/defaults';
 import { sampleState } from '../lib/sample';
 import { exportJson, importJson } from '../lib/store';
+import { decryptBackup, encryptBackup, isEncryptedBackup, timeAgo } from '../lib/backup';
 import { parseMoney, uid } from '../lib/money';
 import { todayISO } from '../lib/dates';
 import { Card, Empty, MoneyInput } from './ui';
@@ -15,22 +16,41 @@ export function Settings({ state, update, replace }: { state: AppState; update: 
   const [rule, setRule] = useState({ match: '', categoryId: state.categories[0]?.id ?? '' });
   const [cat, setCat] = useState({ name: '', group: 'Wants' });
   const [msg, setMsg] = useState('');
+  const [pass, setPass] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const download = () => {
-    const blob = new Blob([exportJson(state)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `money-hub-backup-${todayISO()}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
+  const download = async () => {
+    if (pass.length < 8) return setMsg('Use a backup passphrase of at least 8 characters.');
+    setBusy(true);
+    try {
+      const file = await encryptBackup(exportJson(state), pass);
+      const blob = new Blob([file], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `money-hub-backup-${todayISO()}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      update((s) => ({ ...s, meta: { ...s.meta, lastBackup: new Date().toISOString() } }));
+      setMsg('Backup saved. Keep the passphrase somewhere safe; without it the backup can\'t be opened.');
+    } finally {
+      setBusy(false);
+    }
   };
   const restore = async (f: File) => {
     try {
-      replace(importJson(await f.text()));
+      let text = await f.text();
+      if (isEncryptedBackup(text)) {
+        if (!pass) return setMsg('Type the backup passphrase first, then choose the file again.');
+        setBusy(true);
+        text = await decryptBackup(text, pass);
+      }
+      replace(importJson(text));
       setMsg('Backup restored.');
     } catch (e) {
       setMsg((e as Error).message);
+    } finally {
+      setBusy(false);
     }
   };
   const groups = [...new Set(state.categories.map((c) => c.group))];
@@ -110,9 +130,10 @@ export function Settings({ state, update, replace }: { state: AppState; update: 
       </Card>
 
       <Card title="Backup and data">
-        <p className="hint">Your data is stored only in this browser on this computer. Download a backup regularly (and before clearing browser data). Keep backups out of the GitHub repo.</p>
+        <p className="hint">Your data is saved only on this device. Last backed up: <strong>{timeAgo(state.meta.lastBackup)}</strong>. Backups are encrypted with a passphrase you choose.</p>
         <div className="form-row">
-          <button className="primary" onClick={download}>Download backup</button>
+          <label>Backup passphrase<input type="password" autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
+          <button className="primary" disabled={busy} onClick={download}>{busy ? 'Working…' : 'Save encrypted backup'}</button>
           <label>Restore from backup<input type="file" accept="application/json,.json" onChange={(e) => e.target.files?.[0] && restore(e.target.files[0])} /></label>
         </div>
         <div className="form-row">

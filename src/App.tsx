@@ -17,6 +17,7 @@ export default function App() {
   const [state, update, replace] = useAppState();
   const [tab, setTab] = useState<Tab>('Dashboard');
   const [month, setMonth] = useState(monthOf(todayISO()));
+  if (!state) return <div className="app loading" aria-busy="true">Opening Money Hub…</div>;
   const isEmpty = !state.accounts.length && !state.transactions.length && !state.bills.length;
   const hasMonth = tab === 'Dashboard' || tab === 'Budget' || tab === 'Transactions';
 

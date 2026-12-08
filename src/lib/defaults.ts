@@ -1,6 +1,9 @@
 import type { AppState, Category } from './types';
 
-const cat = (id: string, name: string, group: string, isIncome = false): Category => ({ id, name, group, isIncome });
+const cat = (id: string, name: string, group: string, isIncome = false, flexible = false): Category => ({ id, name, group, isIncome, flexible });
+
+/** Default "everyday spending" categories for the weekly number. */
+export const FLEXIBLE_IDS = ['groceries', 'transport', 'classroom', 'dining', 'shopping', 'fun', 'gifts', 'health'];
 
 export const TRANSFER_GROUP = 'Transfers';
 
@@ -29,8 +32,10 @@ export const defaultCategories: Category[] = [
   cat('transfer', 'Transfers & card payments', 'Transfers'),
 ];
 
+for (const c of defaultCategories) c.flexible = FLEXIBLE_IDS.includes(c.id);
+
 export const emptyState = (): AppState => ({
-  version: 1,
+  version: 2,
   accounts: [],
   categories: defaultCategories,
   transactions: [],
@@ -49,5 +54,6 @@ export const emptyState = (): AppState => ({
     { id: 'r8', match: 'payment thank you', categoryId: 'transfer' },
     { id: 'r9', match: 'online transfer', categoryId: 'transfer' },
   ],
-  settings: { extraDebtPayment: 0, strategy: 'avalanche' },
+  settings: { extraDebtPayment: 0, strategy: 'avalanche', theme: 'system', leftoverGoalId: null },
+  meta: {},
 });

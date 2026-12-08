@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "accounts": [
+    {
+      "id": "chk",
+      "name": "Checking (demo)",
+      "kind": "checking",
+      "balance": 245000
+    }
+  ],
+  "categories": [
+    {
+      "id": "income",
+      "name": "Paycheck",
+      "group": "Income",
+      "isIncome": true
+    },
+    {
+      "id": "groceries",
+      "name": "Groceries",
+      "group": "Needs"
+    },
+    {
+      "id": "rent",
+      "name": "Rent / mortgage",
+      "group": "Needs"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "t1",
+      "date": "2026-11-01",
+      "accountId": "chk",
+      "payee": "Demo payroll",
+      "amount": 215000,
+      "categoryId": "income"
+    },
+    {
+      "id": "t2",
+      "date": "2026-11-03",
+      "accountId": "chk",
+      "payee": "Demo grocer",
+      "amount": -8412,
+      "categoryId": "groceries",
+      "importHash": "chk|2026-11-03|-8412|demo grocer"
+    }
+  ],
+  "budget": {
+    "2026-11": {
+      "groceries": 28000,
+      "rent": 145000
+    }
+  },
+  "bills": [
+    {
+      "id": "b1",
+      "name": "Demo rent",
+      "amount": 145000,
+      "frequency": "monthly",
+      "nextDue": "2026-12-01",
+      "categoryId": "rent",
+      "autopay": false,
+      "isSubscription": false
+    }
+  ],
+  "debts": [
+    {
+      "id": "d1",
+      "name": "Demo card",
+      "balance": 128000,
+      "apr": 24.99,
+      "minPayment": 4000
+    }
+  ],
+  "goals": [
+    {
+      "id": "g1",
+      "name": "Demo house fund",
+      "target": 4000000,
+      "saved": 300000,
+      "targetDate": "2029-06-01"
+    }
+  ],
+  "rules": [
+    {
+      "id": "r1",
+      "match": "payroll",
+      "categoryId": "income"
+    }
+  ],
+  "settings": {
+    "extraDebtPayment": 10000,
+    "strategy": "avalanche"
+  }
+}
