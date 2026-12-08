@@ -7,6 +7,7 @@ import { decryptBackup, encryptBackup, isEncryptedBackup, timeAgo } from '../lib
 import { parseMoney, uid } from '../lib/money';
 import { todayISO } from '../lib/dates';
 import { Card, Empty, MoneyInput } from './ui';
+import { InstallHelp } from './InstallHelp';
 
 type Update = (fn: (s: AppState) => AppState) => void;
 const kinds: AccountKind[] = ['checking', 'savings', 'credit', 'loan', 'investment', 'cash'];
@@ -66,6 +67,7 @@ export function Settings({ state, update, replace }: { state: AppState; update: 
           ))}
         </div>
       </Card>
+      <InstallHelp />
       <Card title="Accounts">
         {state.accounts.length ? (
           <table>

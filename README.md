@@ -10,25 +10,21 @@ this repository.
 
 ## Use it
 
-You need [Node.js](https://nodejs.org) 20 or newer (one-time install).
+Open **https://nick4marino-pixel.github.io/personal-finance/** and add it to your Home Screen
+(iPhone: Safari → Share → Add to Home Screen; Android: Chrome menu → Install app). It works offline
+and shows "A new version is ready" when an update is out.
+
+To work on it locally you need [Node.js](https://nodejs.org) 20 or newer:
 
 ```bash
 npm install
-npm run dev        # opens at http://localhost:5173, live while you edit
+npm run dev        # http://localhost:5173
+npm run build && npx vite preview   # the real build at http://localhost:4173/personal-finance/
 ```
-
-Or build a single file you can double-click, with no server needed:
-
-```bash
-npm run build      # creates dist/index.html
-```
-
-Open `dist/index.html` in Chrome, Edge or Firefox and bookmark it. Always open the **same file in the
-same browser**, because each browser (and each file location) keeps its own data.
 
 ## First-time setup (about 15 minutes)
 
-1. **Settings → Accounts.** Add each account by nickname (for example "Checking" and "Credit card")
+1. **More → Settings → Accounts.** Add each account by nickname (for example "Checking" and "Credit card")
    with today's balance. Never type account or card numbers.
 2. **Transactions → Import.** On your bank's and card's websites, download the last 2–3 months of
    activity as CSV. Pick the account, choose the file, check the preview (spending should be red),
@@ -47,7 +43,7 @@ same browser**, because each browser (and each file location) keeps its own data
 2. Categorize anything left uncategorized.
 3. Glance at the Dashboard: overspent categories, upcoming bills, "Ways to save".
 4. Click **Paid** on bills you've paid.
-5. **Settings → Download backup** and keep it somewhere private (not in this repo).
+5. **More → Settings → Save encrypted backup** and keep the file and passphrase somewhere private (not in this repo).
 
 ## How it works
 
