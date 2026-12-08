@@ -181,6 +181,8 @@ export interface NudgePlan {
   weekly: Record<string, Cents>;
   /** "Save more at our next raise": added to the goal's weekly amount when a raise is logged. */
   raise: { goalId: string; extraWeekly: Cents } | null;
+  /** The last payday whose moves were done or skipped. */
+  lastPayday?: string;
 }
 
 /** Planner inputs. Each part syncs on its own. */

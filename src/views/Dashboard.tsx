@@ -3,6 +3,7 @@ import { savingsInsights } from '../lib/insights';
 import { goalStatus, nextMilestone, weekSummary } from '../lib/week';
 import { daysBetween, monthOf, todayISO } from '../lib/dates';
 import { billsDue, checkInDue, dayLabel } from '../lib/checkin';
+import { handlePayday, paydayDue, paydayMoves } from '../lib/nudges';
 import { Card, Empty, Money, Progress } from './ui';
 import { funMoneyLeft, settleBalance } from '../lib/household';
 import { uid } from '../lib/money';
@@ -19,6 +20,8 @@ export function Dashboard({ state, go, update }: { state: AppState; go: Go; upda
   // Bills: anything overdue, then everything due in the next 14 days.
   const due = billsDue(state.bills, today).map(({ bill, date }) => ({ b: bill, date }));
   const ciDue = checkInDue(state, today);
+  const payday = paydayDue(state.plans.nudges, today);
+  const moves = payday ? paydayMoves(state) : [];
   const dueTotal = due.reduce((a, d) => a + d.b.amount, 0);
 
   const fun = funMoneyLeft(state, monthOf(today));
@@ -49,6 +52,19 @@ export function Dashboard({ state, go, update }: { state: AppState; go: Go; upda
           </>
         )}
       </section>
+
+      {payday && moves.length > 0 && (
+        <Card title="Payday: move money to your goals">
+          <ul className="list">
+            {moves.map((m) => <li key={m.goalId}><span className="main">{m.name}</span><Money c={m.amount} /></li>)}
+          </ul>
+          <p className="note">Move these in your bank app, then tap Done to add them to your goals here.</p>
+          <div className="form-row">
+            <button onClick={() => update((s) => handlePayday(s, payday, true))}>Done, we moved it</button>
+            <button className="link" onClick={() => update((s) => handlePayday(s, payday, false))}>Skip this payday</button>
+          </div>
+        </Card>
+      )}
 
       <section className="card checkin-card">
         <div>
