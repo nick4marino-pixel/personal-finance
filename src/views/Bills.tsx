@@ -4,6 +4,7 @@ import { advance, daysBetween, todayISO } from '../lib/dates';
 import { monthlyCost } from '../lib/insights';
 import { parseMoney, uid } from '../lib/money';
 import { Card, Empty, Money, Stat } from './ui';
+import { LOAN_REMINDERS, hasReminder, reminderBill } from '../lib/reminders';
 
 type Update = (fn: (s: AppState) => AppState) => void;
 const freqs: Frequency[] = ['weekly', 'biweekly', 'monthly', 'quarterly', 'yearly'];
@@ -12,6 +13,8 @@ export function Bills({ state, update }: { state: AppState; update: Update }) {
   const today = todayISO();
   const blank = { name: '', amount: '', frequency: 'monthly' as Frequency, nextDue: today, autopay: false, isSubscription: false };
   const [d, setD] = useState(blank);
+  const [remDue, setRemDue] = useState(today);
+  const people = [state.settings.people.a, state.settings.people.b];
 
   const add = () => {
     const amount = parseMoney(d.amount);
@@ -47,6 +50,30 @@ export function Bills({ state, update }: { state: AppState; update: Update }) {
           <button className="primary" onClick={add}>Add</button>
         </div>
       </Card>
+      <Card title="Student loan reminders">
+        <p className="hint">For PSLF, these two yearly forms matter most. Add each with its due date from your servicer or studentaid.gov, and it shows on Home when it's close.</p>
+        <label className="form-row"><span className="muted small">Due on</span><input type="date" value={remDue} onChange={(e) => setRemDue(e.target.value)} /></label>
+        <ul className="list">
+          {LOAN_REMINDERS.map((p) => (
+            <li key={p.key}>
+              <div className="main">
+                <a className="title" href={p.url} target="_blank" rel="noopener noreferrer">{p.name}</a>
+                <span className="note">{p.note}</span>
+                <div className="toolbar">
+                  {people.map((who) => {
+                    const name = `${p.name} (${who})`;
+                    return hasReminder(state, name) ? (
+                      <span key={who} className="tag good">✓ {who}</span>
+                    ) : (
+                      <button key={who} className="small" onClick={() => update((s) => ({ ...s, bills: [...s.bills, reminderBill(p, who, remDue, uid())] }))}>Add for {who}</button>
+                    );
+                  })}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Card>
       <Card title="Bills">
         {bills.length ? (
           <ul className="list">
@@ -55,11 +82,12 @@ export function Bills({ state, update }: { state: AppState; update: Update }) {
               return (
                 <li key={b.id}>
                   <div className="main">
-                    <span className="title">{b.name}</span>
+                    {b.url ? <a className="title" href={b.url} target="_blank" rel="noopener noreferrer">{b.name}</a> : <span className="title">{b.name}</span>}
                     <span className="meta">
                       <span className={days < 0 ? 'tag warn' : days <= 3 ? 'soon' : ''}>{days < 0 ? `Overdue ${-days}d` : days === 0 ? 'Due today' : `Due ${b.nextDue.slice(5).replace('-', '/')}`}</span>
                       <span>{b.frequency}</span>
                       {b.autopay && <span className="tag">autopay</span>}
+                      {b.reminder && <span className="tag">to-do</span>}
                       {b.isSubscription && <span className="tag warn">subscription</span>}
                     </span>
                     {b.isSubscription && (
@@ -69,10 +97,10 @@ export function Bills({ state, update }: { state: AppState; update: Update }) {
                     )}
                   </div>
                   <div className="end">
-                    <Money c={b.amount} />
-                    <span className="muted small"><Money c={monthlyCost(b.amount, b.frequency)} />/mo</span>
+                    {!b.reminder && <Money c={b.amount} />}
+                    {!b.reminder && <span className="muted small"><Money c={monthlyCost(b.amount, b.frequency)} />/mo</span>}
                     <div className="toolbar">
-                      <button className="small" onClick={() => markPaid(b)}>Paid</button>
+                      <button className="small" onClick={() => markPaid(b)}>{b.reminder ? 'Done' : 'Paid'}</button>
                       <button className="link small" aria-label={`Delete ${b.name}`} onClick={() => update((s) => ({ ...s, bills: s.bills.filter((x) => x.id !== b.id) }))}>✕</button>
                     </div>
                   </div>
@@ -83,7 +111,7 @@ export function Bills({ state, update }: { state: AppState; update: Update }) {
         ) : (
           <Empty>No bills yet.</Empty>
         )}
-        <p className="hint">"Paid" moves a bill to its next due date. Choose keep or cancel for each subscription, and Home shows what cancelling would save.</p>
+        <p className="hint">"Paid" or "Done" moves a bill to its next due date. Choose keep or cancel for each subscription, and Home shows what cancelling would save.</p>
       </Card>
     </div>
   );

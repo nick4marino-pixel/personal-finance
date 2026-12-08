@@ -69,6 +69,11 @@ export interface Bill {
   isSubscription: boolean;
   /** Set to "keep" / "cancel" / "review" during a subscription audit. */
   audit?: 'keep' | 'cancel' | 'review';
+  /** A to-do with a date but no payment, like a PSLF form. */
+  reminder?: boolean;
+  /** What to do, in a sentence. */
+  note?: string;
+  url?: string;
 }
 
 export interface Debt {

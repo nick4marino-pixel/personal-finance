@@ -138,10 +138,11 @@ function ComingStep({ state, today }: { state: AppState; today: string }) {
                   <span className="title">{bill.name}</span>
                   <span className="meta">
                     <span className={days < 0 ? 'tag warn' : ''}>{days < 0 ? `Overdue since ${short(date)}` : short(date)}</span>
-                    {bill.autopay ? <span className="tag">autopay</span> : <span className="tag">pay by hand</span>}
+                    {bill.reminder ? <span className="tag">to-do</span> : bill.autopay ? <span className="tag">autopay</span> : <span className="tag">pay by hand</span>}
                   </span>
+                  {bill.reminder && bill.note && <span className="note">{bill.note}</span>}
                 </div>
-                <Money c={bill.amount} />
+                {bill.reminder ? <span className="muted small">Reminder</span> : <Money c={bill.amount} />}
               </li>
             );
           })}

@@ -2,6 +2,7 @@
 // Nothing here reflects any real account.
 import type { AppState, Transaction } from './types';
 import { emptyState } from './defaults';
+import { LOAN_REMINDERS, reminderBill } from './reminders';
 import { monthOf, shiftMonth, todayISO } from './dates';
 
 export function sampleState(today = todayISO()): AppState {
@@ -63,6 +64,7 @@ export function sampleState(today = todayISO()): AppState {
     { id: 'b6', name: 'Streaming add-on', amount: 9_99, frequency: 'monthly', nextDue: next(14), categoryId: 'subscriptions', autopay: true, isSubscription: true, audit: 'review' },
     { id: 'b7', name: 'Car insurance', amount: 640_00, frequency: 'yearly', nextDue: `${shiftMonth(thisMonth, 2)}-15`, categoryId: 'car', autopay: false, isSubscription: false },
   ];
+  s.bills.push(reminderBill(LOAN_REMINDERS[0], 'Sam (demo)', next(18), 'b8'));
   s.debts = [
     { id: 'd1', name: 'Credit card (demo)', balance: 1_280_00, apr: 24.99, minPayment: 40_00 },
     { id: 'd2', name: 'Private student loan (demo)', balance: 8_400_00, apr: 7.5, minPayment: 120_00 },

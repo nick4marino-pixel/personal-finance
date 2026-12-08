@@ -95,9 +95,10 @@ export function Dashboard({ state, go, update }: { state: AppState; go: Go; upda
                     <span className="meta">
                       <span className={days < 0 ? 'tag warn' : days <= 3 ? 'soon' : ''}>{dueLabel(days)}</span>
                       {b.autopay && <span className="tag">autopay</span>}
+                      {b.reminder && <span className="tag">to-do</span>}
                     </span>
                   </div>
-                  <Money c={b.amount} />
+                  {b.reminder ? <span className="muted small">Reminder</span> : <Money c={b.amount} />}
                 </li>
               );
             })}
