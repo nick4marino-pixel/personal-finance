@@ -8,11 +8,13 @@ import { parseMoney, uid } from '../lib/money';
 import { todayISO } from '../lib/dates';
 import { Card, Empty, MoneyInput } from './ui';
 import { InstallHelp } from './InstallHelp';
+import { SyncCard } from './SyncCard';
+import type { SyncStatus } from '../lib/sync/useSync';
 
 type Update = (fn: (s: AppState) => AppState) => void;
 const kinds: AccountKind[] = ['checking', 'savings', 'credit', 'loan', 'investment', 'cash'];
 
-export function Settings({ state, update, replace }: { state: AppState; update: Update; replace: (s: AppState) => void }) {
+export function Settings({ state, update, replace, sync }: { state: AppState; update: Update; replace: (s: AppState) => void; sync: { status: SyncStatus; syncNow: () => void; reload: () => Promise<unknown> } }) {
   const [a, setA] = useState({ name: '', kind: 'checking' as AccountKind, balance: '' });
   const [rule, setRule] = useState({ match: '', categoryId: state.categories[0]?.id ?? '' });
   const [cat, setCat] = useState({ name: '', group: 'Wants' });
@@ -67,6 +69,7 @@ export function Settings({ state, update, replace }: { state: AppState; update: 
           ))}
         </div>
       </Card>
+      <SyncCard state={state} status={sync.status} syncNow={sync.syncNow} reload={sync.reload} replace={replace} />
       <InstallHelp />
       <Card title="Accounts">
         {state.accounts.length ? (

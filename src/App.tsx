@@ -12,6 +12,9 @@ import { Goals } from './views/Goals';
 import { Settings } from './views/Settings';
 import { IconBills, IconBudget, IconChevron, IconHome, IconMore, IconSpending } from './views/icons';
 import { UpdatePrompt } from './views/UpdatePrompt';
+import { useSync } from './lib/sync/useSync';
+import { joinHousehold, readPairingFromHash } from './lib/sync/pairing';
+import { timeAgo } from './lib/backup';
 
 type Tab = 'Home' | 'Budget' | 'Spending' | 'Bills' | 'More' | 'Goals' | 'Debts' | 'Settings';
 const mainTabs: { id: Tab; icon: ComponentType }[] = [
@@ -32,6 +35,12 @@ export default function App() {
   const [state, update, replace] = useAppState();
   const [tab, setTab] = useState<Tab>('Home');
   const [month, setMonth] = useState(monthOf(todayISO()));
+  const sync = useSync(state, update);
+  const [pairing, setPairing] = useState(readPairingFromHash);
+  const clearHash = () => {
+    history.replaceState(null, '', location.pathname + location.search);
+    setPairing(null);
+  };
   const theme = state?.settings.theme ?? 'system';
   useEffect(() => {
     applyTheme(theme);
@@ -41,6 +50,23 @@ export default function App() {
   }, [tab]);
 
   if (!state) return <div className="app loading" aria-busy="true">Opening Money Hub…</div>;
+  if (pairing) {
+    return (
+      <div className="app">
+        <section className="card welcome">
+          <h2>Join your household on this device?</h2>
+          <p>This device will get your shared Money Hub plan and stay in sync with your other phone.</p>
+          {(state.transactions.length > 0 || state.accounts.length > 0) && (
+            <p className="err">This device already has data. Joining replaces it with the household plan. If you need it, cancel and save a backup first.</p>
+          )}
+          <div className="form-row">
+            <button className="primary" onClick={async () => { await joinHousehold(pairing, replace); clearHash(); await sync.reload(); sync.syncNow(); setTab('Home'); }}>Join household</button>
+            <button onClick={clearHash}>Cancel</button>
+          </div>
+        </section>
+      </div>
+    );
+  }
   const isEmpty = !state.accounts.length && !state.transactions.length && !state.bills.length;
   const hasMonth = tab === 'Budget' || tab === 'Spending';
   const title = tab === 'Home' ? 'Money Hub' : tab;
@@ -49,6 +75,11 @@ export default function App() {
     <div className="app">
       <header className="top">
         <h1>{title}</h1>
+        {tab === 'Home' && sync.status.config && (
+          <span className={`muted small ${sync.status.error ? 'err' : ''}`} title={sync.status.error ?? undefined}>
+            {sync.status.syncing ? 'Syncing…' : sync.status.error ? 'Not synced' : `Synced ${timeAgo(sync.status.lastSynced)}`}
+          </span>
+        )}
         {hasMonth && (
           <div className="month">
             <button className="link" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}>‹</button>
@@ -99,7 +130,7 @@ export default function App() {
             )}
             {tab === 'Debts' && <Debts state={state} update={update} />}
             {tab === 'Goals' && <Goals state={state} update={update} />}
-            {tab === 'Settings' && <Settings state={state} update={update} replace={replace} />}
+            {tab === 'Settings' && <Settings state={state} update={update} replace={replace} sync={sync} />}
           </>
         )}
       </main>

@@ -1,6 +1,7 @@
 import Papa from 'papaparse';
 import type { Rule, Transaction } from './types';
-import { parseMoney, uid } from './money';
+import { parseMoney } from './money';
+import { hash } from './sync/records';
 
 export interface ColumnMap {
   date: string;
@@ -100,7 +101,8 @@ export function rowsToTransactions(
       continue;
     }
     seen.add(importHash);
-    added.push({ id: uid(), date, accountId, payee, amount, categoryId: categorize(payee, rules), importHash });
+    // Same statement row → same ID on every device, so imports on both phones merge instead of doubling.
+    added.push({ id: `imp-${hash(importHash)}`, date, accountId, payee, amount, categoryId: categorize(payee, rules), importHash });
   }
   return { added, duplicates, skipped };
 }

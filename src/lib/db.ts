@@ -15,20 +15,20 @@ function open(): Promise<IDBDatabase> {
   });
 }
 
-export async function readRaw(): Promise<unknown> {
+export async function readRaw(key = KEY): Promise<unknown> {
   const db = await open();
   return new Promise((resolve, reject) => {
-    const req = db.transaction(STORE).objectStore(STORE).get(KEY);
+    const req = db.transaction(STORE).objectStore(STORE).get(key);
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
 }
 
-export async function writeRaw(value: unknown): Promise<void> {
+export async function writeRaw(value: unknown, key = KEY): Promise<void> {
   const db = await open();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).put(value, KEY);
+    tx.objectStore(STORE).put(value, key);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });

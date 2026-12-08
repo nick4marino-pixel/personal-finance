@@ -170,3 +170,13 @@ th, td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: mid
 .steps { padding-left: 20px; margin: 4px 0; } .steps li { margin: 4px 0; }
 .tag { white-space: nowrap; flex: none; } .list .main .row-between .title { flex: 1; }
 .inline-check { flex-wrap: nowrap !important; gap: 8px !important; } .inline-check input { flex: none; }
+.pair { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12px; }
+.pair img { background: #fff; border-radius: 12px; padding: 6px; }
+.recovery-kit { display: none; }
+@media print {
+  body { background: #fff !important; color: #000; }
+  body * { visibility: hidden; }
+  .recovery-kit, .recovery-kit * { visibility: visible; }
+  .recovery-kit { display: block; position: absolute; inset: 0; padding: 24px; color: #000; background: #fff; }
+  .tabbar, .toast { display: none !important; }
+}

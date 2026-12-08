@@ -74,3 +74,15 @@ component per tab. See `docs/RESEARCH.md` for the research and design decisions 
 - Charts of spending and net worth over time.
 - Encrypted sync between computers and phone.
 - Import from the existing Google Sheets tracker.
+
+## Sync between phones
+
+1. Create a free project at supabase.com and run `supabase/schema.sql` in its SQL Editor (once).
+2. On the first device: **More → Settings → Sync between phones → First device**. Paste the Project
+   URL and the anon/publishable key, keep the suggested passphrase, and tap **Turn on sync**. Print
+   the recovery kit.
+3. On each other device: tap **Add a device** on the first one and scan the code with the camera.
+
+Everything is encrypted on the device (AES-GCM, keys derived with HKDF from a random household
+key; the passphrase-locked copy uses PBKDF2-SHA256 600k). Supabase stores only opaque IDs, edit
+timestamps and ciphertext, and its tables can only be reached through the token-checked functions.
