@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { AccountKind, AppState } from '../lib/types';
+import type { AccountKind, AppState, Owner } from '../lib/types';
 import { emptyState } from '../lib/defaults';
 import { sampleState } from '../lib/sample';
 import { exportJson, importJson } from '../lib/store';
@@ -69,6 +69,33 @@ export function Settings({ state, update, replace, sync }: { state: AppState; up
           ))}
         </div>
       </Card>
+      <Card title="Household">
+        <p className="hint">Names show on tags like "Ours" or a name. They stay on your devices.</p>
+        <div className="form-row">
+          {(['a', 'b'] as const).map((k) => (
+            <label key={k}>{k === 'a' ? 'Partner 1' : 'Partner 2'}<input value={state.settings.people[k]} onChange={(e) => update((s) => ({ ...s, settings: { ...s.settings, people: { ...s.settings.people, [k]: e.target.value } }, categories: s.categories.map((c) => (c.id === `fun-${k}` ? { ...c, name: `Fun money (${e.target.value || (k === 'a' ? 'partner 1' : 'partner 2')})` } : c)) }))} /></label>
+          ))}
+        </div>
+        <div className="form-row">
+          <label>Fun money each, per month<MoneyInput label="Fun money each per month" value={state.settings.funMoney} onChange={(c) => update((s) => ({ ...s, settings: { ...s.settings, funMoney: c } }))} /></label>
+        </div>
+        <p className="hint">Each of you gets the same fun money to spend with no questions asked. Money Hub shows only how much is left, never the purchases.</p>
+        <label className="form-row">
+          <span className="muted small">When one of you pays for something shared from your own account</span>
+          <select value={state.settings.split} onChange={(e) => update((s) => ({ ...s, settings: { ...s.settings, split: e.target.value as AppState['settings']['split'] } }))}>
+            <option value="off">Don't keep track</option>
+            <option value="equal">Split it 50/50</option>
+            <option value="income">Split it by take-home pay</option>
+          </select>
+        </label>
+        {state.settings.split === 'income' && (
+          <div className="form-row">
+            {(['a', 'b'] as const).map((k) => (
+              <label key={k}>{state.settings.people[k]}'s monthly take-home<MoneyInput label={`${state.settings.people[k]} take-home`} value={state.settings.incomes[k]} onChange={(c) => update((s) => ({ ...s, settings: { ...s.settings, incomes: { ...s.settings.incomes, [k]: c } } }))} /></label>
+            ))}
+          </div>
+        )}
+      </Card>
       <SyncCard state={state} status={sync.status} syncNow={sync.syncNow} reload={sync.reload} replace={replace} />
       <InstallHelp />
       <Card title="Accounts">
@@ -79,6 +106,11 @@ export function Settings({ state, update, replace, sync }: { state: AppState; up
                 <div className="main">
                   <span className="title">{x.name}</span>
                   <span className="meta">{x.kind}{['credit', 'loan'].includes(x.kind) ? ' · amount owed' : ''}</span>
+                  <select aria-label={`Whose is ${x.name}?`} value={x.owner ?? 'ours'} onChange={(e) => update((s) => ({ ...s, accounts: s.accounts.map((y) => (y.id === x.id ? { ...y, owner: e.target.value as Owner } : y)) }))}>
+                    <option value="ours">Ours (joint)</option>
+                    <option value="a">{state.settings.people.a}'s</option>
+                    <option value="b">{state.settings.people.b}'s</option>
+                  </select>
                 </div>
                 <MoneyInput label={`${x.name} balance`} value={x.balance} onChange={(c) => update((s) => ({ ...s, accounts: s.accounts.map((y) => (y.id === x.id ? { ...y, balance: c } : y)) }))} />
                 <button className="link" aria-label={`Delete ${x.name}`} onClick={() => update((s) => ({ ...s, accounts: s.accounts.filter((y) => y.id !== x.id) }))}>✕</button>

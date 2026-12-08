@@ -3,12 +3,14 @@ import { savingsInsights } from '../lib/insights';
 import { addDays, goalStatus, nextMilestone, weekSummary } from '../lib/week';
 import { daysBetween, monthOf, occurrences, todayISO } from '../lib/dates';
 import { Card, Empty, Money, Progress } from './ui';
+import { funMoneyLeft, settleBalance } from '../lib/household';
+import { uid } from '../lib/money';
 
 type Go = (t: 'Home' | 'Budget' | 'Spending' | 'Bills' | 'Goals') => void;
 
 const dueLabel = (days: number) => (days < 0 ? `Overdue ${-days} day${days === -1 ? '' : 's'}` : days === 0 ? 'Due today' : days === 1 ? 'Due tomorrow' : `In ${days} days`);
 
-export function Dashboard({ state, go }: { state: AppState; go: Go }) {
+export function Dashboard({ state, go, update }: { state: AppState; go: Go; update: (fn: (s: AppState) => AppState) => void }) {
   const today = todayISO();
   const week = weekSummary(state, today);
   const leftoverGoal = state.goals.find((g) => g.id === state.settings.leftoverGoalId) ?? state.goals[0];
@@ -20,6 +22,8 @@ export function Dashboard({ state, go }: { state: AppState; go: Go }) {
   const due = [...overdue, ...upcoming].sort((a, b) => a.date.localeCompare(b.date));
   const dueTotal = due.reduce((a, d) => a + d.b.amount, 0);
 
+  const fun = funMoneyLeft(state, monthOf(today));
+  const settle = settleBalance(state);
   const insights = savingsInsights(state, monthOf(today)).filter((i) => !/budgeted .* more than you've earned|has no job yet/.test(i.text));
 
   return (
@@ -46,6 +50,31 @@ export function Dashboard({ state, go }: { state: AppState; go: Go }) {
           </>
         )}
       </section>
+
+      {(state.settings.funMoney > 0 || state.settings.split !== 'off') && (
+        <Card title="Just us">
+          {state.settings.funMoney > 0 && (
+            <ul className="list">
+              {(['a', 'b'] as const).map((k) => (
+                <li key={k}>
+                  <div className="main"><span className="title">{state.settings.people[k]}'s fun money</span><span className="meta">No questions asked</span></div>
+                  <span className={fun[k] < 0 ? 'neg' : ''}>{fun[k] < 0 ? <><Money c={-fun[k]} /> over</> : <><Money c={fun[k]} /> left</>}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {state.settings.split !== 'off' && (
+            <div className="row-between settle">
+              <span>
+                {settle === 0 ? 'Shared costs are even.' : <>{state.settings.people[settle > 0 ? 'b' : 'a']} owes {state.settings.people[settle > 0 ? 'a' : 'b']} <strong><Money c={Math.abs(settle)} /></strong> for shared costs.</>}
+              </span>
+              {settle !== 0 && (
+                <button className="small" onClick={() => update((s) => ({ ...s, settlements: [...s.settlements, { id: uid(), date: today, from: settle > 0 ? 'b' : 'a', amount: Math.abs(settle) }] }))}>Mark as settled</button>
+              )}
+            </div>
+          )}
+        </Card>
+      )}
 
       <Card title="Coming up" action={due.length ? <span className="muted"><Money c={dueTotal} /> in 14 days</span> : undefined}>
         {due.length ? (
@@ -84,7 +113,7 @@ export function Dashboard({ state, go }: { state: AppState; go: Go }) {
                       <span className="title">{g.name}</span>
                       {st.kind === 'done' && <span className="tag good">✓ Reached</span>}
                       {st.kind === 'on-track' && <span className="tag good">✓ On track</span>}
-                      {st.kind === 'behind' && <span className="tag warn">Behind by <Money c={st.by} /></span>}
+                      {st.kind === 'behind' && <span className="tag warn">Behind by{"\u00a0"}<Money c={st.by} /></span>}
                     </div>
                     <Progress value={g.saved} max={g.target} />
                     <span className="meta">

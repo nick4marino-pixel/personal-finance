@@ -10,8 +10,12 @@ export function sampleState(today = todayISO()): AppState {
   s.accounts = [
     { id: 'chk', name: 'Checking (demo)', kind: 'checking', balance: 2_450_00 },
     { id: 'sav', name: 'Savings (demo)', kind: 'savings', balance: 3_100_00 },
-    { id: 'cc', name: 'Credit card (demo)', kind: 'credit', balance: 1_280_00 },
+    { id: 'cc', name: 'Credit card (demo)', kind: 'credit', balance: 1_280_00, owner: 'a' },
   ];
+  s.settings.people = { a: 'Alex (demo)', b: 'Sam (demo)' };
+  s.settings.split = 'equal';
+  s.settings.funMoney = 75_00;
+  s.categories = s.categories.map((c) => (c.id === 'fun-a' ? { ...c, name: 'Fun money (Alex)' } : c.id === 'fun-b' ? { ...c, name: 'Fun money (Sam)' } : c));
   const tx: Transaction[] = [];
   let n = 0;
   const add = (date: string, payee: string, amount: number, categoryId: string | null, accountId = 'chk') =>
@@ -41,6 +45,8 @@ export function sampleState(today = todayISO()): AppState {
     };
   }
   add(`${thisMonth}-09`, 'Coffee shop', -6_75, null, 'cc');
+  add(`${thisMonth}-04`, 'Record store', -22_00, 'fun-a', 'cc');
+  add(`${thisMonth}-05`, 'Climbing gym', -18_00, 'fun-b');
   s.transactions = tx.filter((t) => t.date <= today);
   const next = (day: number) => {
     const d = `${thisMonth}-${String(day).padStart(2, '0')}`;

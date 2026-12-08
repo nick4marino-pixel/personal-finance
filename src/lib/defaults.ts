@@ -6,6 +6,7 @@ const cat = (id: string, name: string, group: string, isIncome = false, flexible
 export const FLEXIBLE_IDS = ['groceries', 'transport', 'classroom', 'dining', 'shopping', 'fun', 'gifts', 'health'];
 
 export const TRANSFER_GROUP = 'Transfers';
+export const FUN_GROUP = 'Fun money';
 
 export const defaultCategories: Category[] = [
   cat('income', 'Paycheck', 'Income', true),
@@ -30,12 +31,14 @@ export const defaultCategories: Category[] = [
   cat('retirement', 'Retirement (403b/IRA)', 'Savings & Debt'),
   // Moving money between your own accounts is neither income nor spending.
   cat('transfer', 'Transfers & card payments', 'Transfers'),
+  cat('fun-a', 'Fun money (partner 1)', 'Fun money'),
+  cat('fun-b', 'Fun money (partner 2)', 'Fun money'),
 ];
 
 for (const c of defaultCategories) c.flexible = FLEXIBLE_IDS.includes(c.id);
 
 export const emptyState = (): AppState => ({
-  version: 2,
+  version: 3,
   accounts: [],
   categories: defaultCategories,
   transactions: [],
@@ -54,6 +57,7 @@ export const emptyState = (): AppState => ({
     { id: 'r8', match: 'payment thank you', categoryId: 'transfer' },
     { id: 'r9', match: 'online transfer', categoryId: 'transfer' },
   ],
-  settings: { extraDebtPayment: 0, strategy: 'avalanche', theme: 'system', leftoverGoalId: null },
+  settlements: [],
+  settings: { extraDebtPayment: 0, strategy: 'avalanche', theme: 'system', leftoverGoalId: null, people: { a: 'Partner 1', b: 'Partner 2' }, split: 'off', incomes: { a: 0, b: 0 }, funMoney: 0 },
   meta: {},
 });

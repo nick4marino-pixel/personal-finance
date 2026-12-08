@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import type { AppState, Transaction } from '../lib/types';
+import type { AppState, Owner, Transaction } from '../lib/types';
+import { isFun, ownerOf } from '../lib/household';
 import { monthOf, todayISO } from '../lib/dates';
 import { parseMoney, uid } from '../lib/money';
 import { categorize, guessColumns, parseCsv, rowsToTransactions, type ColumnMap, type ParsedCsv } from '../lib/csv';
@@ -101,8 +102,13 @@ export function Transactions({ state, update, month }: { state: AppState; update
   const [onlyUncat, setOnlyUncat] = useState(false);
   const [draft, setDraft] = useState({ date: todayISO(), payee: '', amount: '', categoryId: null as string | null });
 
-  const rows = state.transactions
-    .filter((t) => monthOf(t.date) === month)
+  const monthTx = state.transactions.filter((t) => monthOf(t.date) === month);
+  // Fun money purchases are private: only totals are shown.
+  const fun = monthTx.filter((t) => isFun(t.categoryId, state));
+  const funTotal = { a: 0, b: 0, n: fun.length };
+  for (const t of fun) funTotal[t.categoryId === 'fun-a' ? 'a' : 'b'] -= t.amount;
+  const rows = monthTx
+    .filter((t) => !isFun(t.categoryId, state))
     .filter((t) => !onlyUncat || !t.categoryId)
     .filter((t) => !filter || t.payee.toLowerCase().includes(filter.toLowerCase()))
     .sort((a, b) => b.date.localeCompare(a.date));
@@ -152,7 +158,14 @@ export function Transactions({ state, update, month }: { state: AppState; update
               <li key={t.id}>
                 <div className="main">
                   <span className="title">{t.payee}</span>
-                  <span className="meta">{shortDate(t.date)} · {acct(t.accountId)}</span>
+                  <span className="meta">
+                    {shortDate(t.date)} · {acct(t.accountId)}
+                    <select className="owner" aria-label={`Whose is ${t.payee}?`} value={ownerOf(t, state.accounts)} onChange={(e) => update((s) => ({ ...s, transactions: s.transactions.map((x) => (x.id === t.id ? { ...x, owner: e.target.value as Owner } : x)) }))}>
+                      <option value="ours">Ours</option>
+                      <option value="a">{state.settings.people.a}</option>
+                      <option value="b">{state.settings.people.b}</option>
+                    </select>
+                  </span>
                   <CategorySelect state={state} value={t.categoryId} onChange={(v) => setCat(t, v, !t.categoryId)} />
                 </div>
                 <div className="end">
@@ -163,7 +176,10 @@ export function Transactions({ state, update, month }: { state: AppState; update
             ))}
           </ul>
         ) : (
-          <Empty>No transactions this month.</Empty>
+          <Empty>No transactions this month. Import a CSV above.</Empty>
+        )}
+        {funTotal.n > 0 && (
+          <p className="muted">Fun money: {funTotal.n} purchase{funTotal.n === 1 ? '' : 's'} hidden · {state.settings.people.a} <Money c={funTotal.a} />, {state.settings.people.b} <Money c={funTotal.b} /></p>
         )}
         <p className="hint">Categorizing an uncategorized transaction also creates a rule, so the same payee is categorized automatically next time.</p>
       </Card>

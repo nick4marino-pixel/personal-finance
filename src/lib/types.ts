@@ -3,10 +3,15 @@ export type Cents = number;
 
 export type AccountKind = 'checking' | 'savings' | 'credit' | 'loan' | 'investment' | 'cash';
 
+/** Whose: one partner ('a' or 'b') or both ('ours'). */
+export type Owner = 'a' | 'b' | 'ours';
+
 export interface Account {
   id: string;
   name: string;
   kind: AccountKind;
+  /** Whose account it is. Joint accounts are 'ours'. Missing = 'ours'. */
+  owner?: Owner;
   /** Current balance. Positive for assets, positive "owed" amount for credit/loan accounts. */
   balance: Cents;
 }
@@ -30,6 +35,8 @@ export interface Transaction {
   categoryId: string | null;
   note?: string;
   importHash?: string;
+  /** Whose spending this is. Missing = the account owner's. */
+  owner?: Owner;
 }
 
 /** Monthly budget: month ("YYYY-MM") -> categoryId -> assigned cents. */
@@ -86,12 +93,28 @@ export interface Settings {
   theme: Theme;
   /** Goal that this week's leftover spending money goes to. */
   leftoverGoalId: string | null;
+  /** The two partners' display names (stored only on your devices). */
+  people: { a: string; b: string };
+  /** How shared costs are split when one person pays: off, 50/50, or by take-home pay. */
+  split: 'off' | 'equal' | 'income';
+  /** Monthly take-home pay per person, for an income split. */
+  incomes: { a: Cents; b: Cents };
+  /** Equal fun money each per month. Spent from the "Fun money" categories; shown as totals only. */
+  funMoney: Cents;
 }
 
-export const CURRENT_VERSION = 2;
+/** Money one partner paid the other to even up shared costs. */
+export interface Settlement {
+  id: string;
+  date: string;
+  from: 'a' | 'b';
+  amount: Cents;
+}
+
+export const CURRENT_VERSION = 3;
 
 export interface AppState {
-  version: 2;
+  version: 3;
   accounts: Account[];
   categories: Category[];
   transactions: Transaction[];
@@ -100,6 +123,7 @@ export interface AppState {
   debts: Debt[];
   goals: Goal[];
   rules: Rule[];
+  settlements: Settlement[];
   settings: Settings;
   meta: { lastBackup?: string };
 }

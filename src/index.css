@@ -180,3 +180,4 @@ th, td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: mid
   .recovery-kit { display: block; position: absolute; inset: 0; padding: 24px; color: #000; background: #fff; }
   .tabbar, .toast { display: none !important; }
 }
+.list select.owner { min-height: 30px; font-size: 13px; padding: 0 6px; max-width: 120px; } .settle { margin-top: 10px; flex-wrap: wrap; }

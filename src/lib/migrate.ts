@@ -17,7 +17,7 @@ export function migrate(raw: unknown, today = todayISO()): AppState {
     s = {
       ...base,
       ...s,
-      version: 2,
+      version: 2 as number,
       categories: (Array.isArray(s.categories) ? s.categories : base.categories).map((c: { id: string; flexible?: boolean }) => ({
         ...c,
         flexible: c.flexible ?? FLEXIBLE_IDS.includes(c.id),
@@ -27,6 +27,13 @@ export function migrate(raw: unknown, today = todayISO()): AppState {
       meta: {},
     };
     if (!s.settings.leftoverGoalId && s.goals[0]) s.settings.leftoverGoalId = s.goals[0].id;
+  }
+
+  if (s.version === 2) {
+    // v2 → v3: who's who, split settings, fun money categories, settle-ups.
+    const cats = Array.isArray(s.categories) ? s.categories : base.categories;
+    const add = base.categories.filter((c) => c.group === 'Fun money' && !cats.some((x: { id: string }) => x.id === c.id));
+    s = { ...s, version: 3, categories: [...cats, ...add], settlements: s.settlements ?? [], settings: { ...base.settings, ...(s.settings ?? {}) } };
   }
 
   // Fill anything still missing, without overwriting what was saved.
@@ -42,7 +49,8 @@ export function migrate(raw: unknown, today = todayISO()): AppState {
     goals: s.goals ?? [],
     rules: s.rules ?? base.rules,
     budget: s.budget ?? {},
+    settlements: s.settlements ?? [],
     categories: s.categories?.length ? s.categories : base.categories,
-    version: 2,
+    version: 3,
   };
 }

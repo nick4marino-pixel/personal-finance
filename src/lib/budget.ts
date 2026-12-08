@@ -59,6 +59,7 @@ function carryovers(state: AppState, month: string): Map<string, Cents> {
     const plan = state.budget[mo] ?? {};
     for (const c of state.categories) {
       if (c.isIncome || c.group === TRANSFER_GROUP) continue;
+      if (c.group === 'Fun money') continue; // fun money starts fresh each month
       const avail = (carry.get(c.id) ?? 0) + (plan[c.id] ?? 0) - (spent.get(c.id) ?? 0);
       carry.set(c.id, Math.max(0, avail));
     }
@@ -86,11 +87,16 @@ export function summarizeMonth(state: AppState, month: string): MonthSummary {
     if (mo > month) continue;
     for (const [cid, v] of Object.entries(p)) if (!incomeIds.has(cid)) assignedToDate += v;
   }
+  // Fun money counts as assigned even when not typed into the plan.
+  const funCats = state.categories.filter((c) => c.group === 'Fun money');
+  const months = new Set([...Object.keys(state.budget), ...state.transactions.map((t) => monthOf(t.date))]);
+  for (const mo of months) if (mo <= month) for (const c of funCats) if ((state.budget[mo] ?? {})[c.id] === undefined) assignedToDate += state.settings.funMoney;
 
   const lines: CategoryLine[] = state.categories
     .filter((c) => !c.isIncome && c.group !== TRANSFER_GROUP)
     .map((c) => {
-      const assigned = plan[c.id] ?? 0;
+      // Fun money categories default to the household's equal fun money amount.
+      const assigned = plan[c.id] ?? (c.group === 'Fun money' ? state.settings.funMoney : 0);
       const s = spent.get(c.id) ?? 0;
       const co = carry.get(c.id) ?? 0;
       return { categoryId: c.id, name: c.name, group: c.group, assigned, spent: s, carryover: co, available: co + assigned - s };

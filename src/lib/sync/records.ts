@@ -22,6 +22,7 @@ const LISTS = [
   ['debt', 'debts'],
   ['goal', 'goals'],
   ['rule', 'rules'],
+  ['settle', 'settlements'],
 ] as const;
 
 export function toRecords(s: AppState): RecordMap {

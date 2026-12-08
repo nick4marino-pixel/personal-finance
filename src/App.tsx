@@ -114,7 +114,7 @@ export default function App() {
           </section>
         ) : (
           <>
-            {tab === 'Home' && <Dashboard state={state} go={setTab} />}
+            {tab === 'Home' && <Dashboard state={state} go={setTab} update={update} />}
             {tab === 'Budget' && <Budget state={state} update={update} month={month} />}
             {tab === 'Spending' && <Transactions state={state} update={update} month={month} />}
             {tab === 'Bills' && <Bills state={state} update={update} />}
