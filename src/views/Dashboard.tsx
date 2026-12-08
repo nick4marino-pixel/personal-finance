@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { AppState } from '../lib/types';
 import { savingsInsights } from '../lib/insights';
 import { goalStatus, nextMilestone, weekSummary } from '../lib/week';
@@ -20,6 +21,7 @@ export function Dashboard({ state, go, update }: { state: AppState; go: Go; upda
   // Bills: anything overdue, then everything due in the next 14 days.
   const due = billsDue(state.bills, today).map(({ bill, date }) => ({ b: bill, date }));
   const ciDue = checkInDue(state, today);
+  const [showAllDue, setShowAllDue] = useState(false);
   const payday = paydayDue(state.plans.nudges, today);
   const moves = payday ? paydayMoves(state) : [];
   const dueTotal = due.reduce((a, d) => a + d.b.amount, 0);
@@ -102,7 +104,7 @@ export function Dashboard({ state, go, update }: { state: AppState; go: Go; upda
       <Card title="Coming up" action={due.length ? <span className="muted"><Money c={dueTotal} /> in 14 days</span> : undefined}>
         {due.length ? (
           <ul className="list">
-            {due.map(({ b, date }) => {
+            {(showAllDue ? due : due.slice(0, 5)).map(({ b, date }) => {
               const days = daysBetween(today, date);
               return (
                 <li key={b.id + date}>
@@ -121,6 +123,9 @@ export function Dashboard({ state, go, update }: { state: AppState; go: Go; upda
           </ul>
         ) : (
           <Empty>Nothing due in the next two weeks. Add regular bills in Bills.</Empty>
+        )}
+        {due.length > 5 && (
+          <button className="link" onClick={() => setShowAllDue(!showAllDue)}>{showAllDue ? 'Show fewer' : `Show all ${due.length}`}</button>
         )}
       </Card>
 

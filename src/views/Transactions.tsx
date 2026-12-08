@@ -4,7 +4,7 @@ import { isFun, ownerOf } from '../lib/household';
 import { monthOf, todayISO } from '../lib/dates';
 import { parseMoney, uid } from '../lib/money';
 import { categorize, columnsFor, groupUncategorized, payeeKey, parseCsv, rowsToTransactions, sortPayee, type ColumnMap, type ParsedCsv } from '../lib/csv';
-import { Card, Empty, Money } from './ui';
+import { Card, Empty, FileButton, Fold, Money } from './ui';
 
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
@@ -30,7 +30,6 @@ function Importer({ state, update }: { state: AppState; update: Update }) {
   const [accountId, setAccountId] = useState(state.accounts[0]?.id ?? '');
   const [msg, setMsg] = useState('');
 
-  const [fileKey, setFileKey] = useState(0);
   const onFile = async (f: File) => {
     const parsed = parseCsv(await f.text());
     setCsv(parsed);
@@ -52,7 +51,6 @@ function Importer({ state, update }: { state: AppState; update: Update }) {
     setMsg(`Imported ${preview.added.length}${preview.duplicates ? `, skipped ${preview.duplicates} already here` : ''}${preview.skipped ? ` and ${preview.skipped} unreadable rows` : ''}. You can delete the CSV file now.${left ? ` ${left} need a category below.` : ''}`);
     setCsv(null);
     setMap(null);
-    setFileKey((k) => k + 1);
   };
 
   if (!state.accounts.length) return <Card title="Import a bank or card CSV"><Empty>Add an account on the Settings tab first.</Empty></Card>;
@@ -69,13 +67,18 @@ function Importer({ state, update }: { state: AppState; update: Update }) {
 
   return (
     <Card title="Import a bank or card CSV">
-      <p className="hint">Download a CSV from your bank's or card's website (usually under Statements or Activity, then Export or Download). The file is read in your browser and never uploaded anywhere. Re-importing an overlapping date range is safe because duplicates are skipped.</p>
+      <details className="howto">
+        <summary>How do I get a CSV?</summary>
+        <p className="hint">On your bank's or card's website, open Statements or Activity, then Export or Download, and pick CSV. The file is read on this device and never uploaded. Importing the same dates twice is safe: repeats are skipped.</p>
+      </details>
       <div className="form-row">
         <label>Account<select value={accountId} onChange={(e) => setAccountId(e.target.value)}>{state.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
-        <label>CSV file <input key={fileKey} type="file" accept=".csv,text/csv" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} /></label>
+        <FileButton primary={!csv} label={csv ? "Choose a different file" : "Choose a CSV file"} accept=".csv,text/csv" onFile={onFile} />
       </div>
       {csv && map && (
         <>
+          <details className="howto">
+            <summary>Wrong amounts or dates? Change columns</summary>
           <div className="form-row">
             {col('date', 'Date column')}
             {col('payee', 'Description column')}
@@ -86,6 +89,7 @@ function Importer({ state, update }: { state: AppState; update: Update }) {
               <label className="check"><input type="checkbox" checked={!!map.invert} onChange={(e) => setMap({ ...map, invert: e.target.checked })} />Charges show as positive (flip signs)</label>
             )}
           </div>
+          </details>
           {preview && (
             <>
               <p>{preview.added.length} new, {preview.duplicates} already here, {preview.skipped} unreadable. {preview.added.filter((t) => t.categoryId).length} sorted by your rules; the rest you can sort in groups after importing.</p>
@@ -111,6 +115,8 @@ export function Transactions({ state, update, month }: { state: AppState; update
   const [draft, setDraft] = useState({ date: todayISO(), payee: '', amount: '', categoryId: null as string | null });
 
   const [showAll, setShowAll] = useState(false);
+  // Whose-is-it tags only matter once you split shared costs.
+  const showOwner = state.settings.split !== 'off';
   const groups = groupUncategorized(state.transactions);
   const uncatCount = groups.reduce((a, g) => a + g.count, 0);
   const monthTx = state.transactions.filter((t) => monthOf(t.date) === month);
@@ -165,7 +171,7 @@ export function Transactions({ state, update, month }: { state: AppState; update
           {groups.length > 8 && !showAll && <button onClick={() => setShowAll(true)}>Show all {groups.length} stores</button>}
         </Card>
       )}
-      <Card title="Add a cash purchase">
+      <Fold title="Add a cash purchase">
         <div className="form-row">
           <input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} aria-label="Date" />
           <input placeholder="Payee" value={draft.payee} onChange={(e) => setDraft({ ...draft, payee: e.target.value })} />
@@ -173,7 +179,7 @@ export function Transactions({ state, update, month }: { state: AppState; update
           <CategorySelect state={state} value={draft.categoryId} onChange={(v) => setDraft({ ...draft, categoryId: v })} />
           <button onClick={addManual}>Add</button>
         </div>
-      </Card>
+      </Fold>
       <Card title={`This month (${rows.length})`} action={
         <div className="form-row">
           <input placeholder="Search payee" value={filter} onChange={(e) => setFilter(e.target.value)} />
@@ -188,11 +194,11 @@ export function Transactions({ state, update, month }: { state: AppState; update
                   <span className="title">{t.payee}</span>
                   <span className="meta">
                     {shortDate(t.date)} · {acct(t.accountId)}
-                    <select className="owner" aria-label={`Whose is ${t.payee}?`} value={ownerOf(t, state.accounts)} onChange={(e) => update((s) => ({ ...s, transactions: s.transactions.map((x) => (x.id === t.id ? { ...x, owner: e.target.value as Owner } : x)) }))}>
+                    {showOwner && <select className="owner" aria-label={`Whose is ${t.payee}?`} value={ownerOf(t, state.accounts)} onChange={(e) => update((s) => ({ ...s, transactions: s.transactions.map((x) => (x.id === t.id ? { ...x, owner: e.target.value as Owner } : x)) }))}>
                       <option value="ours">Ours</option>
                       <option value="a">{state.settings.people.a}</option>
                       <option value="b">{state.settings.people.b}</option>
-                    </select>
+                    </select>}
                   </span>
                   <CategorySelect state={state} value={t.categoryId} onChange={(v) => setCat(t, v, !t.categoryId)} />
                 </div>
@@ -209,7 +215,7 @@ export function Transactions({ state, update, month }: { state: AppState; update
         {funTotal.n > 0 && (
           <p className="muted">Fun money: {funTotal.n} purchase{funTotal.n === 1 ? '' : 's'} hidden · {state.settings.people.a} <Money c={funTotal.a} />, {state.settings.people.b} <Money c={funTotal.b} /></p>
         )}
-        <p className="hint">Categorizing an uncategorized transaction also creates a rule, so the same payee is categorized automatically next time.</p>
+        <p className="hint">Picking a category for a new payee also remembers it for next time.</p>
       </Card>
     </div>
   );

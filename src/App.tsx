@@ -19,6 +19,9 @@ import { UpdatePrompt } from './views/UpdatePrompt';
 import { useSync } from './lib/sync/useSync';
 import { joinHousehold, readPairingFromHash } from './lib/sync/pairing';
 import { timeAgo } from './lib/backup';
+import { importJson } from './lib/store';
+import { decryptBackup, isEncryptedBackup } from './lib/backup';
+import { FileButton } from './views/ui';
 
 type Tab = 'Check-in' | 'Home' | 'Budget' | 'Spending' | 'Bills' | 'More' | 'Goals' | 'Debts' | 'Settings' | 'House plan' | 'Kids plan' | 'Taxes & loans';
 const mainTabs: { id: Tab; icon: ComponentType }[] = [
@@ -28,13 +31,13 @@ const mainTabs: { id: Tab; icon: ComponentType }[] = [
   { id: 'Bills', icon: IconBills },
   { id: 'More', icon: IconMore },
 ];
-const moreTabs: { id: Tab; note: string }[] = [
-  { id: 'Goals', note: 'House, kids, emergency fund' },
-  { id: 'House plan', note: 'Monthly cost, cash to buy, Philly taxes' },
-  { id: 'Kids plan', note: 'Birth costs, time off, childcare, reminders' },
-  { id: 'Debts', note: 'Payoff plan and student loans' },
-  { id: 'Taxes & loans', note: 'File jointly or separately for PSLF' },
-  { id: 'Settings', note: 'Accounts, rules, look, backup' },
+const moreTabs: { id: Tab; note: string; group: string }[] = [
+  { id: 'Goals', note: 'House, kids, emergency fund', group: 'Saving' },
+  { id: 'Debts', note: 'Payoff plan and student loans', group: 'Saving' },
+  { id: 'House plan', note: 'Monthly cost, cash to buy, help buying', group: 'Plan ahead' },
+  { id: 'Kids plan', note: 'Birth costs, time off, childcare', group: 'Plan ahead' },
+  { id: 'Taxes & loans', note: 'File jointly or separately for PSLF', group: 'Plan ahead' },
+  { id: 'Settings', note: 'Accounts, sync, backup, look', group: 'Set up' },
 ];
 const isMore = (t: Tab) => t === 'More' || moreTabs.some((m) => m.id === t);
 
@@ -44,6 +47,12 @@ export default function App() {
   const [month, setMonth] = useState(monthOf(todayISO()));
   const sync = useSync(state, update);
   const [pairing, setPairing] = useState(readPairingFromHash);
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(''), 8000);
+    return () => clearTimeout(t);
+  }, [notice]);
   const clearHash = () => {
     history.replaceState(null, '', location.pathname + location.search);
     setPairing(null);
@@ -107,16 +116,34 @@ export default function App() {
         {isEmpty && tab === 'Home' ? (
           <section className="card welcome">
             <h2>Welcome to Money Hub</h2>
-            <p>Everything you enter stays on this device. Nothing is sent to a server.</p>
+            <p>Everything you enter stays on this device. Nothing is sent anywhere unless you turn on sync.</p>
+            <p><strong>Have a Money Hub file?</strong> Open it to bring in your accounts, bills, goals and spending in one step.</p>
+            <div className="form-row">
+              <FileButton primary label="Open my Money Hub file" accept="application/json,.json" onFile={async (f) => {
+                try {
+                  let text = await f.text();
+                  if (isEncryptedBackup(text)) {
+                    const pass = window.prompt('This backup is locked. Type its passphrase:');
+                    if (!pass) return;
+                    text = await decryptBackup(text, pass);
+                  }
+                  replace(importJson(text));
+                  setNotice('Your data is in. You can delete the file now.');
+                } catch (e) {
+                  setNotice((e as Error).message);
+                }
+              }} />
+            </div>
+            <p><strong>Starting fresh?</strong></p>
             <ol>
-              <li>In <strong>More → Settings</strong>, add your accounts by nickname, like "Checking" and "Credit card".</li>
+              <li>Add your accounts by nickname, like "Checking" and "Credit card".</li>
               <li>In <strong>Spending</strong>, import a CSV from your bank and card.</li>
               <li>In <strong>Budget</strong>, give every dollar of income a job.</li>
               <li>Add <strong>Bills</strong> and <strong>Goals</strong>. Home then shows what's left to spend this week.</li>
             </ol>
             <div className="form-row">
-              <button className="primary" onClick={() => setTab('Settings')}>Add my accounts</button>
-              <button onClick={() => replace(sampleState())}>Try it with demo data</button>
+              <button onClick={() => setTab('Settings')}>Add my accounts</button>
+              <button className="link" onClick={() => replace(sampleState())}>Try it with demo data</button>
             </div>
           </section>
         ) : (
@@ -127,14 +154,19 @@ export default function App() {
             {tab === 'Spending' && <Transactions state={state} update={update} month={month} />}
             {tab === 'Bills' && <Bills state={state} update={update} />}
             {tab === 'More' && (
-              <section className="card menu">
-                {moreTabs.map((m) => (
-                  <button key={m.id} onClick={() => setTab(m.id)}>
-                    <span><strong>{m.id}</strong><br /><span className="muted small">{m.note}</span></span>
-                    <IconChevron />
-                  </button>
+              <div className="stack">
+                {[...new Set(moreTabs.map((m) => m.group))].map((g) => (
+                  <section key={g} className="card menu" aria-label={g}>
+                    <h2 className="menu-head">{g}</h2>
+                    {moreTabs.filter((m) => m.group === g).map((m) => (
+                      <button key={m.id} onClick={() => setTab(m.id)}>
+                        <span><strong>{m.id}</strong><br /><span className="muted small">{m.note}</span></span>
+                        <IconChevron />
+                      </button>
+                    ))}
+                  </section>
                 ))}
-              </section>
+              </div>
             )}
             {tab === 'Debts' && <Debts state={state} update={update} />}
             {tab === 'Goals' && <Goals state={state} update={update} />}
@@ -145,6 +177,12 @@ export default function App() {
           </>
         )}
       </main>
+      {notice && (
+        <div className="toast" role="status">
+          <span>{notice}</span>
+          <button className="link small" onClick={() => setNotice('')}>OK</button>
+        </div>
+      )}
       <UpdatePrompt />
     </div>
   );

@@ -221,3 +221,19 @@ th, td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: mid
 .leave + .check { margin-top: 12px; }
 .person-fields { display: flex; flex-direction: column; gap: 8px; color: var(--text); }
 .person-fields .fields { grid-template-columns: 1fr 1fr; }
+
+/* Fold-away cards */
+.fold > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; margin: -8px 0; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold-end { display: flex; align-items: center; gap: 8px; }
+.chev { display: inline-flex; width: 20px; height: 20px; color: var(--muted); transition: transform .15s; }
+.chev svg { width: 20px; height: 20px; }
+.fold[open] > summary .chev { transform: rotate(90deg); }
+.fold-body { margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+.menu-head { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 4px; font-weight: 600; }
+.howto summary { color: var(--accent); cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.howto { margin-bottom: 8px; }
+.menu button svg { width: 20px; height: 20px; flex: none; color: var(--muted); }
+.menu button > span { text-align: left; flex: 1; }
+.menu button { width: 100%; }

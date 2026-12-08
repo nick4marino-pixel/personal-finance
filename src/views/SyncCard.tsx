@@ -7,7 +7,7 @@ import { saveSyncConfig, type SyncStatus } from '../lib/sync/useSync';
 import type { SyncConfig } from '../lib/sync/engine';
 import { timeAgo } from '../lib/backup';
 import { uid } from '../lib/money';
-import { Card } from './ui';
+import { Card, Fold } from './ui';
 import { joinHousehold, pairingLink } from '../lib/sync/pairing';
 
 const qr = (text: string) => `data:image/svg+xml;utf8,${encodeURIComponent(renderSVG(text, { border: 2 }))}`;
@@ -92,7 +92,7 @@ export function SyncCard({ state, status, syncNow, reload, replace }: {
 
   if (!cfg) {
     return (
-      <Card title="Sync between phones">
+      <Fold title="Sync between phones" note="Off">
         <p className="hint">Keep both of your phones and laptops in step. Everything is encrypted on this device before it's sent, so the sync server only ever stores scrambled data.</p>
         <div className="segmented" role="group" aria-label="Sync setup">
           <button aria-pressed={mode === 'start'} onClick={() => setMode('start')}>First device</button>
@@ -120,7 +120,7 @@ export function SyncCard({ state, status, syncNow, reload, replace }: {
         {mode === 'join' && <p className="hint">Joining replaces what's on this device with your household plan. Save a backup first if this device has data you want.</p>}
         <button className="primary" disabled={busy} onClick={mode === 'start' ? start : join}>{busy ? 'Working…' : mode === 'start' ? 'Turn on sync' : 'Join household'}</button>
         {msg && <p className={/n't|wrong|should|Couldn|failed|No household|Paste|Use the/.test(msg) ? 'err' : 'ok'}>{msg}</p>}
-      </Card>
+      </Fold>
     );
   }
 

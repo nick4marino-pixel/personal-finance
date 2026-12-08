@@ -1,6 +1,6 @@
 import type { AppState } from '../lib/types';
 import { fig, figure, WHO_TEXT } from '../lib/figures';
-import { Card } from './ui';
+import { Fold } from './ui';
 
 type Update = (fn: (s: AppState) => AppState) => void;
 
@@ -21,7 +21,7 @@ export function FigureList({ state, update, ids, title = 'Numbers this uses' }: 
     });
   const whos = [...new Set(ids.map((id) => figure(id).who).filter(Boolean))] as (keyof typeof WHO_TEXT)[];
   return (
-    <Card title={title}>
+    <Fold title={title} note={`${ids.length}`}>
       <p className="hint">Change any number to match your own quote. Numbers marked "verify" come from rules of thumb or secondary sources. {whos.map((w) => WHO_TEXT[w]).join(' ')}</p>
       <ul className="list figures">
         {ids.map((id) => {
@@ -57,7 +57,7 @@ export function FigureList({ state, update, ids, title = 'Numbers this uses' }: 
           );
         })}
       </ul>
-    </Card>
+    </Fold>
   );
 }
 

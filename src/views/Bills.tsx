@@ -3,7 +3,7 @@ import type { AppState, Bill, Frequency } from '../lib/types';
 import { advance, daysBetween, todayISO } from '../lib/dates';
 import { monthlyCost } from '../lib/insights';
 import { parseMoney, uid } from '../lib/money';
-import { Card, Empty, Money, Stat } from './ui';
+import { Card, Empty, Fold, Money, Stat } from './ui';
 import { LOAN_REMINDERS, hasReminder, reminderBill } from '../lib/reminders';
 
 type Update = (fn: (s: AppState) => AppState) => void;
@@ -39,41 +39,6 @@ export function Bills({ state, update }: { state: AppState; update: Update }) {
         <Stat label="Subscriptions per month" value={<Money c={subsMonthly} />} />
         <Stat label="Saved a year by cancelling" value={<Money c={cancelYearly} />} tone={cancelYearly ? 'pos' : undefined} />
       </div>
-      <Card title="Add a bill or subscription">
-        <div className="form-row">
-          <input placeholder="Name" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} />
-          <input placeholder="Amount" inputMode="decimal" value={d.amount} onChange={(e) => setD({ ...d, amount: e.target.value })} />
-          <select value={d.frequency} onChange={(e) => setD({ ...d, frequency: e.target.value as Frequency })}>{freqs.map((f) => <option key={f}>{f}</option>)}</select>
-          <label>Next due<input type="date" value={d.nextDue} onChange={(e) => setD({ ...d, nextDue: e.target.value })} /></label>
-          <label className="check"><input type="checkbox" checked={d.autopay} onChange={(e) => setD({ ...d, autopay: e.target.checked })} />Autopay</label>
-          <label className="check"><input type="checkbox" checked={d.isSubscription} onChange={(e) => setD({ ...d, isSubscription: e.target.checked })} />Subscription</label>
-          <button className="primary" onClick={add}>Add</button>
-        </div>
-      </Card>
-      <Card title="Student loan reminders">
-        <p className="hint">For PSLF, these two yearly forms matter most. Add each with its due date from your servicer or studentaid.gov, and it shows on Home when it's close.</p>
-        <label className="form-row"><span className="muted small">Due on</span><input type="date" value={remDue} onChange={(e) => setRemDue(e.target.value)} /></label>
-        <ul className="list">
-          {LOAN_REMINDERS.map((p) => (
-            <li key={p.key}>
-              <div className="main">
-                <a className="title" href={p.url} target="_blank" rel="noopener noreferrer">{p.name}</a>
-                <span className="note">{p.note}</span>
-                <div className="toolbar">
-                  {people.map((who) => {
-                    const name = `${p.name} (${who})`;
-                    return hasReminder(state, name) ? (
-                      <span key={who} className="tag good">✓ {who}</span>
-                    ) : (
-                      <button key={who} className="small" onClick={() => update((s) => ({ ...s, bills: [...s.bills, reminderBill(p, who, remDue, uid())] }))}>Add for {who}</button>
-                    );
-                  })}
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Card>
       <Card title="Bills">
         {bills.length ? (
           <ul className="list">
@@ -113,6 +78,41 @@ export function Bills({ state, update }: { state: AppState; update: Update }) {
         )}
         <p className="hint">"Paid" or "Done" moves a bill to its next due date. Choose keep or cancel for each subscription, and Home shows what cancelling would save.</p>
       </Card>
+      <Fold title="Add a bill or subscription" open={!state.bills.length}>
+        <div className="form-row">
+          <input placeholder="Name" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} />
+          <input placeholder="Amount" inputMode="decimal" value={d.amount} onChange={(e) => setD({ ...d, amount: e.target.value })} />
+          <select value={d.frequency} onChange={(e) => setD({ ...d, frequency: e.target.value as Frequency })}>{freqs.map((f) => <option key={f}>{f}</option>)}</select>
+          <label>Next due<input type="date" value={d.nextDue} onChange={(e) => setD({ ...d, nextDue: e.target.value })} /></label>
+          <label className="check"><input type="checkbox" checked={d.autopay} onChange={(e) => setD({ ...d, autopay: e.target.checked })} />Autopay</label>
+          <label className="check"><input type="checkbox" checked={d.isSubscription} onChange={(e) => setD({ ...d, isSubscription: e.target.checked })} />Subscription</label>
+          <button className="primary" onClick={add}>Add</button>
+        </div>
+      </Fold>
+      <Fold title="Student loan reminders" note="PSLF">
+        <p className="hint">For PSLF, these two yearly forms matter most. Add each with its due date from your servicer or studentaid.gov, and it shows on Home when it's close.</p>
+        <label className="form-row"><span className="muted small">Due on</span><input type="date" value={remDue} onChange={(e) => setRemDue(e.target.value)} /></label>
+        <ul className="list">
+          {LOAN_REMINDERS.map((p) => (
+            <li key={p.key}>
+              <div className="main">
+                <a className="title" href={p.url} target="_blank" rel="noopener noreferrer">{p.name}</a>
+                <span className="note">{p.note}</span>
+                <div className="toolbar">
+                  {people.map((who) => {
+                    const name = `${p.name} (${who})`;
+                    return hasReminder(state, name) ? (
+                      <span key={who} className="tag good">✓ {who}</span>
+                    ) : (
+                      <button key={who} className="small" onClick={() => update((s) => ({ ...s, bills: [...s.bills, reminderBill(p, who, remDue, uid())] }))}>Add for {who}</button>
+                    );
+                  })}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Fold>
     </div>
   );
 }

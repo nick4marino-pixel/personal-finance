@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { AppState, Goal } from '../lib/types';
 import { todayISO } from '../lib/dates';
 import { parseMoney, uid } from '../lib/money';
-import { Card, Empty, Money, MoneyInput, Progress } from './ui';
+import { Card, Empty, Fold, Money, MoneyInput, Progress } from './ui';
 import { applyRaise, defaultNudges, perPayday } from '../lib/nudges';
 import type { NudgePlan } from '../lib/types';
 
@@ -68,7 +68,7 @@ export function Goals({ state, update }: { state: AppState; update: Update }) {
         )}
       </Card>
       {state.goals.length > 0 && (
-        <Card title="Payday reminder">
+        <Fold title="Payday reminder" note={nudges.payday ? 'On' : 'Off'}>
           <p className="hint">Small, regular amounts add up. On payday, Home reminds you to move each goal's weekly amount to savings, named by goal.</p>
           <div className="fields">
             <label>We get paid
@@ -91,10 +91,10 @@ export function Goals({ state, update }: { state: AppState; update: Update }) {
               ))}
             </ul>
           )}
-        </Card>
+        </Fold>
       )}
       {state.goals.length > 0 && (
-        <Card title="Save more at our next raise">
+        <Fold title="Save more at our next raise" note={nudges.raise ? 'Promised' : undefined}>
           {nudges.raise ? (
             <>
               <p>At your next raise, <strong><Money c={nudges.raise.extraWeekly} /> more a week</strong> goes to <strong>{state.goals.find((g) => g.id === nudges.raise!.goalId)?.name ?? 'a goal'}</strong>.</p>
@@ -116,16 +116,16 @@ export function Goals({ state, update }: { state: AppState; update: Update }) {
               </div>
             </>
           )}
-        </Card>
+        </Fold>
       )}
-      <Card title="Add a goal">
+      <Fold title="Add a goal" open={!state.goals.length}>
         <div className="form-row">
           <input placeholder="Name" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} />
           <input placeholder="Target amount" inputMode="decimal" value={d.target} onChange={(e) => setD({ ...d, target: e.target.value })} />
           <label>By (optional)<input type="date" value={d.date} onChange={(e) => setD({ ...d, date: e.target.value })} /></label>
           <button className="primary" onClick={add}>Add goal</button>
         </div>
-      </Card>
+      </Fold>
     </div>
   );
 }

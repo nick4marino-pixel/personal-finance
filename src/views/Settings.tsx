@@ -6,7 +6,7 @@ import { exportJson, importJson } from '../lib/store';
 import { decryptBackup, encryptBackup, isEncryptedBackup, timeAgo } from '../lib/backup';
 import { parseMoney, uid } from '../lib/money';
 import { todayISO } from '../lib/dates';
-import { Card, Empty, MoneyInput } from './ui';
+import { Card, Empty, FileButton, Fold, MoneyInput } from './ui';
 import { InstallHelp } from './InstallHelp';
 import { SyncCard } from './SyncCard';
 import type { SyncStatus } from '../lib/sync/useSync';
@@ -40,7 +40,9 @@ export function Settings({ state, update, replace, sync }: { state: AppState; up
       setBusy(false);
     }
   };
+  const hasData = state.transactions.length > 0 || state.accounts.length > 0;
   const restore = async (f: File) => {
+    if (hasData && !window.confirm('Opening this file replaces everything on this device. Continue?')) return;
     try {
       let text = await f.text();
       if (isEncryptedBackup(text)) {
@@ -49,7 +51,7 @@ export function Settings({ state, update, replace, sync }: { state: AppState; up
         text = await decryptBackup(text, pass);
       }
       replace(importJson(text));
-      setMsg('Backup restored.');
+      setMsg('Opened. Your data is in Money Hub now. You can delete the file.');
     } catch (e) {
       setMsg((e as Error).message);
     } finally {
@@ -60,15 +62,6 @@ export function Settings({ state, update, replace, sync }: { state: AppState; up
 
   return (
     <div className="stack">
-      <Card title="Look">
-        <div className="segmented" role="group" aria-label="Appearance">
-          {(['system', 'light', 'dark'] as const).map((t) => (
-            <button key={t} aria-pressed={state.settings.theme === t} onClick={() => update((s) => ({ ...s, settings: { ...s.settings, theme: t } }))}>
-              {t === 'system' ? 'Match device' : t === 'light' ? 'Light' : 'Dark'}
-            </button>
-          ))}
-        </div>
-      </Card>
       <Card title="Household">
         <p className="hint">Names show on tags like "Ours" or a name. They stay on your devices.</p>
         <div className="form-row">
@@ -97,7 +90,6 @@ export function Settings({ state, update, replace, sync }: { state: AppState; up
         )}
       </Card>
       <SyncCard state={state} status={sync.status} syncNow={sync.syncNow} reload={sync.reload} replace={replace} />
-      <InstallHelp />
       <Card title="Accounts">
         {state.accounts.length ? (
           <ul className="list">
@@ -131,7 +123,30 @@ export function Settings({ state, update, replace, sync }: { state: AppState; up
         <p className="hint">Use nicknames only. Never type account or card numbers into this app.</p>
       </Card>
 
-      <Card title="Auto-categorize rules">
+      <Fold title="Open, back up or reset" note={state.meta.lastBackup ? `Backed up ${timeAgo(state.meta.lastBackup)}` : "Not backed up yet"} open={!state.meta.lastBackup}>
+        <p className="hint">Open a backup, or the Money Hub file made from your spreadsheet, to bring your data in. Your data is saved only on this device. Last backed up: <strong>{timeAgo(state.meta.lastBackup)}</strong>. Backups are encrypted with a passphrase you choose.</p>
+        <div className="form-row">
+          <label>Backup passphrase<input type="password" autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
+          <button className="primary" disabled={busy} onClick={download}>{busy ? 'Working…' : 'Save encrypted backup'}</button>
+          <FileButton label="Open a Money Hub file" accept="application/json,.json" onFile={restore} />
+        </div>
+        <div className="form-row">
+          <button onClick={() => { if (!hasData || window.confirm('Demo data replaces everything on this device. Continue?')) replace(sampleState()); }}>Load demo data</button>
+          <button className="danger" onClick={() => { if (window.confirm('Erase everything in this browser? Download a backup first.')) replace(emptyState()); }}>Erase all data</button>
+        </div>
+        {msg && <p className="ok">{msg}</p>}
+      </Fold>
+      <Fold title="Look" note={state.settings.theme === 'system' ? 'Match device' : state.settings.theme === 'light' ? 'Light' : 'Dark'}>
+        <div className="segmented" role="group" aria-label="Appearance">
+          {(['system', 'light', 'dark'] as const).map((t) => (
+            <button key={t} aria-pressed={state.settings.theme === t} onClick={() => update((s) => ({ ...s, settings: { ...s.settings, theme: t } }))}>
+              {t === 'system' ? 'Match device' : t === 'light' ? 'Light' : 'Dark'}
+            </button>
+          ))}
+        </div>
+      </Fold>
+      <InstallHelp />
+      <Fold title="Auto-categorize rules" note={`${state.rules.length} rules`}>
         <p className="hint">When a payee contains these words, its spending gets that category automatically.</p>
         <ul className="list">
           {state.rules.map((r) => (
@@ -159,9 +174,9 @@ export function Settings({ state, update, replace, sync }: { state: AppState; up
             setRule({ ...rule, match: '' });
           }}>Add rule</button>
         </div>
-      </Card>
+      </Fold>
 
-      <Card title="Categories">
+      <Fold title="Categories" note={`${state.categories.length}`}>
         {groups.map((g) => (
           <p key={g}><strong>{g}:</strong> {state.categories.filter((c) => c.group === g).map((c) => c.name).join(', ')}</p>
         ))}
@@ -174,21 +189,8 @@ export function Settings({ state, update, replace, sync }: { state: AppState; up
             setCat({ ...cat, name: '' });
           }}>Add category</button>
         </div>
-      </Card>
+      </Fold>
 
-      <Card title="Backup and data">
-        <p className="hint">Your data is saved only on this device. Last backed up: <strong>{timeAgo(state.meta.lastBackup)}</strong>. Backups are encrypted with a passphrase you choose.</p>
-        <div className="form-row">
-          <label>Backup passphrase<input type="password" autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
-          <button className="primary" disabled={busy} onClick={download}>{busy ? 'Working…' : 'Save encrypted backup'}</button>
-          <label>Restore from backup<input type="file" accept="application/json,.json" onChange={(e) => e.target.files?.[0] && restore(e.target.files[0])} /></label>
-        </div>
-        <div className="form-row">
-          <button onClick={() => replace(sampleState())}>Load demo data</button>
-          <button className="danger" onClick={() => { if (window.confirm('Erase everything in this browser? Download a backup first.')) replace(emptyState()); }}>Erase all data</button>
-        </div>
-        {msg && <p className="ok">{msg}</p>}
-      </Card>
     </div>
   );
 }
