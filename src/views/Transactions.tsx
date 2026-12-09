@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import type { AppState, Owner, Transaction } from '../lib/types';
 import { isFun, ownerOf } from '../lib/household';
-import { monthOf, todayISO } from '../lib/dates';
-import { parseMoney, uid } from '../lib/money';
+import { monthOf } from '../lib/dates';
+import { uid } from '../lib/money';
 import { categorize, columnsFor, groupUncategorized, payeeKey, parseCsv, rowsToTransactions, sortPayee, type ColumnMap, type ParsedCsv } from '../lib/csv';
-import { Card, Empty, FileButton, Fold, Money } from './ui';
+import { Card, Empty, FileButton, Money } from './ui';
+import { CategoryChips } from './chips';
+import { QuickAdd } from './QuickAdd';
 
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
@@ -109,10 +111,10 @@ function Importer({ state, update }: { state: AppState; update: Update }) {
   );
 }
 
-export function Transactions({ state, update, month }: { state: AppState; update: Update; month: string }) {
+export function Transactions({ state, update, month, notify }: { state: AppState; update: Update; month: string; notify: (text: string) => void }) {
+  const [adding, setAdding] = useState(false);
   const [filter, setFilter] = useState('');
   const [onlyUncat, setOnlyUncat] = useState(false);
-  const [draft, setDraft] = useState({ date: todayISO(), payee: '', amount: '', categoryId: null as string | null });
 
   const [showAll, setShowAll] = useState(false);
   // Whose-is-it tags only matter once you split shared costs.
@@ -142,13 +144,6 @@ export function Transactions({ state, update, month }: { state: AppState; update
       return { ...s, rules, transactions: txns };
     });
 
-  const addManual = () => {
-    const amount = parseMoney(draft.amount);
-    if (!draft.payee || amount === null || !state.accounts[0]) return;
-    update((s) => ({ ...s, transactions: [...s.transactions, { id: uid(), date: draft.date, payee: draft.payee, amount: -Math.abs(amount), categoryId: draft.categoryId ?? categorize(draft.payee, s.rules), accountId: s.accounts[0].id }] }));
-    setDraft({ ...draft, payee: '', amount: '' });
-  };
-
   const acct = (id: string) => state.accounts.find((a) => a.id === id)?.name ?? '';
 
   return (
@@ -156,14 +151,14 @@ export function Transactions({ state, update, month }: { state: AppState; update
       <Importer state={state} update={update} />
       {groups.length > 0 && (
         <Card title="Needs a category" action={<span className="muted small">{uncatCount} purchase{uncatCount === 1 ? '' : 's'}</span>}>
-          <p className="hint">Pick once per store. Every purchase from it gets that category, now and in future imports.</p>
+          <p className="hint">Tap a category once per store. Every purchase from it gets that category, now and in future imports.</p>
           <ul className="list">
             {groups.slice(0, showAll ? undefined : 8).map((g) => (
               <li key={g.key}>
                 <div className="main">
                   <span className="title">{g.example}</span>
                   <span className="meta">{g.count} purchase{g.count === 1 ? '' : 's'} · <Money c={g.total} signed /></span>
-                  <CategorySelect state={state} value={null} onChange={(v) => v && update((s) => ({ ...s, ...sortPayee(s.transactions, s.rules, g.key, v, uid) }))} />
+                  <CategoryChips state={state} count={5} label={`Category for ${g.example}`} onPick={(v) => update((s) => ({ ...s, ...sortPayee(s.transactions, s.rules, g.key, v, uid) }))} />
                 </div>
               </li>
             ))}
@@ -171,15 +166,8 @@ export function Transactions({ state, update, month }: { state: AppState; update
           {groups.length > 8 && !showAll && <button onClick={() => setShowAll(true)}>Show all {groups.length} stores</button>}
         </Card>
       )}
-      <Fold title="Add a cash purchase">
-        <div className="form-row">
-          <input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} aria-label="Date" />
-          <input placeholder="Payee" value={draft.payee} onChange={(e) => setDraft({ ...draft, payee: e.target.value })} />
-          <input placeholder="Amount" inputMode="decimal" value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} />
-          <CategorySelect state={state} value={draft.categoryId} onChange={(v) => setDraft({ ...draft, categoryId: v })} />
-          <button onClick={addManual}>Add</button>
-        </div>
-      </Fold>
+      <button className="add-purchase card-like" onClick={() => setAdding(true)}><span aria-hidden="true">+</span> Add a cash or card purchase</button>
+      {adding && <QuickAdd state={state} update={update} notify={notify} onClose={() => setAdding(false)} />}
       <Card title={`This month (${rows.length})`} action={
         <div className="form-row">
           <input placeholder="Search payee" value={filter} onChange={(e) => setFilter(e.target.value)} />
