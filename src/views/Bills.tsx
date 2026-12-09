@@ -5,6 +5,7 @@ import { monthlyCost } from '../lib/insights';
 import { parseMoney, uid } from '../lib/money';
 import { Card, Empty, Fold, Money, Stat } from './ui';
 import { LOAN_REMINDERS, hasReminder, reminderBill } from '../lib/reminders';
+import { payBills } from '../lib/quick';
 
 type Update = (fn: (s: AppState) => AppState) => void;
 const freqs: Frequency[] = ['weekly', 'biweekly', 'monthly', 'quarterly', 'yearly'];
@@ -15,6 +16,13 @@ export function Bills({ state, update }: { state: AppState; update: Update }) {
   const [d, setD] = useState(blank);
   const [remDue, setRemDue] = useState(today);
   const people = [state.settings.people.a, state.settings.people.b];
+  const [picked, setPicked] = useState<string[]>([]);
+  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const payPicked = () => {
+    const ids = picked.filter((id) => state.bills.some((b) => b.id === id));
+    update((s) => ({ ...s, bills: payBills(s.bills, ids) }));
+    setPicked([]);
+  };
 
   const add = () => {
     const amount = parseMoney(d.amount);
@@ -45,7 +53,10 @@ export function Bills({ state, update }: { state: AppState; update: Update }) {
             {bills.map((b) => {
               const days = daysBetween(today, b.nextDue);
               return (
-                <li key={b.id}>
+                <li key={b.id} className={`pickable ${picked.includes(b.id) ? 'picked' : ''}`}>
+                  <label className="pick">
+                    <input type="checkbox" checked={picked.includes(b.id)} onChange={() => toggle(b.id)} aria-label={`Pick ${b.name}`} />
+                  </label>
                   <div className="main">
                     {b.url ? <a className="title" href={b.url} target="_blank" rel="noopener noreferrer">{b.name}</a> : <span className="title">{b.name}</span>}
                     <span className="meta">
@@ -76,8 +87,15 @@ export function Bills({ state, update }: { state: AppState; update: Update }) {
         ) : (
           <Empty>No bills yet.</Empty>
         )}
-        <p className="hint">"Paid" or "Done" moves a bill to its next due date. Choose keep or cancel for each subscription, and Home shows what cancelling would save.</p>
+        <p className="hint">Tick several bills to mark them paid at once. "Paid" or "Done" moves a bill to its next due date. Choose keep or cancel for each subscription, and Home shows what cancelling would save.</p>
       </Card>
+      {picked.length > 0 && (
+        <div className="paybar" role="region" aria-label="Picked bills">
+          <span>{picked.length} picked · <Money c={state.bills.filter((b) => picked.includes(b.id) && !b.reminder).reduce((a, b) => a + b.amount, 0)} /></span>
+          <button className="link small" onClick={() => setPicked([])}>Clear</button>
+          <button className="primary" onClick={payPicked}>Mark {picked.length} paid</button>
+        </div>
+      )}
       <Fold title="Add a bill or subscription" open={!state.bills.length}>
         <div className="form-row">
           <input placeholder="Name" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} />
