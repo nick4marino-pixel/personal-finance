@@ -148,10 +148,10 @@ export default function App() {
           </section>
         ) : (
           <>
-            {tab === 'Home' && <Dashboard state={state} go={setTab} update={update} />}
+            {tab === 'Home' && <Dashboard state={state} go={setTab} update={update} notify={setNotice} />}
             {tab === 'Check-in' && <CheckIn state={state} update={update} go={setTab} />}
             {tab === 'Budget' && <Budget state={state} update={update} month={month} />}
-            {tab === 'Spending' && <Transactions state={state} update={update} month={month} />}
+            {tab === 'Spending' && <Transactions state={state} update={update} month={month} notify={setNotice} />}
             {tab === 'Bills' && <Bills state={state} update={update} />}
             {tab === 'More' && (
               <div className="stack">

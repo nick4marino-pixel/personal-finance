@@ -5,7 +5,8 @@ import { goalStatus, nextMilestone, weekSummary } from '../lib/week';
 import { daysBetween, monthOf, todayISO } from '../lib/dates';
 import { billsDue, checkInDue, dayLabel } from '../lib/checkin';
 import { handlePayday, paydayDue, paydayMoves } from '../lib/nudges';
-import { Card, Empty, Money, Progress } from './ui';
+import { Card, Empty, Fold, Money, Progress } from './ui';
+import { QuickAdd } from './QuickAdd';
 import { funMoneyLeft, settleBalance } from '../lib/household';
 import { uid } from '../lib/money';
 
@@ -13,7 +14,8 @@ type Go = (t: 'Home' | 'Budget' | 'Spending' | 'Bills' | 'Goals' | 'Check-in') =
 
 const dueLabel = (days: number) => (days < 0 ? `Overdue ${-days} day${days === -1 ? '' : 's'}` : days === 0 ? 'Due today' : days === 1 ? 'Due tomorrow' : `In ${days} days`);
 
-export function Dashboard({ state, go, update }: { state: AppState; go: Go; update: (fn: (s: AppState) => AppState) => void }) {
+export function Dashboard({ state, go, update, notify }: { state: AppState; go: Go; update: (fn: (s: AppState) => AppState) => void; notify: (text: string) => void }) {
+  const [adding, setAdding] = useState(false);
   const today = todayISO();
   const week = weekSummary(state, today);
   const leftoverGoal = state.goals.find((g) => g.id === state.settings.leftoverGoalId) ?? state.goals[0];
@@ -53,7 +55,9 @@ export function Dashboard({ state, go, update }: { state: AppState; go: Go; upda
             <button className="primary" onClick={() => go('Budget')}>Plan this month</button>
           </>
         )}
+        <button className="add-purchase" onClick={() => setAdding(true)}><span aria-hidden="true">+</span> Add a purchase</button>
       </section>
+      {adding && <QuickAdd state={state} update={update} notify={notify} onClose={() => setAdding(false)} />}
 
       {payday && moves.length > 0 && (
         <Card title="Payday: move money to your goals">
@@ -68,43 +72,17 @@ export function Dashboard({ state, go, update }: { state: AppState; go: Go; upda
         </Card>
       )}
 
-      <section className="card checkin-card">
-        <div>
-          <div className="title">Weekly check-in</div>
-          <div className="muted small">Last check-in: {dayLabel(state.meta.lastCheckIn, today)} · about 5 minutes</div>
+      <Card title="Next up" action={due.length ? <span className="muted small"><Money c={dueTotal} /> in 14 days</span> : undefined}>
+        <div className="checkin-row">
+          <div>
+            <div className="title">Weekly check-in</div>
+            <div className="muted small">Last check-in: {dayLabel(state.meta.lastCheckIn, today)} · about 5 minutes</div>
+          </div>
+          <button className={ciDue && week.hasPlan ? 'primary' : 'small'} onClick={() => go('Check-in')}>{ciDue ? 'Start' : 'Check in again'}</button>
         </div>
-        <button className={ciDue && week.hasPlan ? 'primary' : ''} onClick={() => go('Check-in')}>{ciDue ? 'Start check-in' : 'Check in again'}</button>
-      </section>
-
-      {(state.settings.funMoney > 0 || state.settings.split !== 'off') && (
-        <Card title="Just us">
-          {state.settings.funMoney > 0 && (
-            <ul className="list">
-              {(['a', 'b'] as const).map((k) => (
-                <li key={k}>
-                  <div className="main"><span className="title">{state.settings.people[k]}'s fun money</span><span className="meta">No questions asked</span></div>
-                  <span className={fun[k] < 0 ? 'neg' : ''}>{fun[k] < 0 ? <><Money c={-fun[k]} /> over</> : <><Money c={fun[k]} /> left</>}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {state.settings.split !== 'off' && (
-            <div className="row-between settle">
-              <span>
-                {settle === 0 ? 'Shared costs are even.' : <>{state.settings.people[settle > 0 ? 'b' : 'a']} owes {state.settings.people[settle > 0 ? 'a' : 'b']} <strong><Money c={Math.abs(settle)} /></strong> for shared costs.</>}
-              </span>
-              {settle !== 0 && (
-                <button className="small" onClick={() => update((s) => ({ ...s, settlements: [...s.settlements, { id: uid(), date: today, from: settle > 0 ? 'b' : 'a', amount: Math.abs(settle) }] }))}>Mark as settled</button>
-              )}
-            </div>
-          )}
-        </Card>
-      )}
-
-      <Card title="Coming up" action={due.length ? <span className="muted"><Money c={dueTotal} /> in 14 days</span> : undefined}>
         {due.length ? (
           <ul className="list">
-            {(showAllDue ? due : due.slice(0, 5)).map(({ b, date }) => {
+            {(showAllDue ? due : due.slice(0, 3)).map(({ b, date }) => {
               const days = daysBetween(today, date);
               return (
                 <li key={b.id + date}>
@@ -124,8 +102,8 @@ export function Dashboard({ state, go, update }: { state: AppState; go: Go; upda
         ) : (
           <Empty>Nothing due in the next two weeks. Add regular bills in Bills.</Empty>
         )}
-        {due.length > 5 && (
-          <button className="link" onClick={() => setShowAllDue(!showAllDue)}>{showAllDue ? 'Show fewer' : `Show all ${due.length}`}</button>
+        {due.length > 3 && (
+          <button className="link" onClick={() => setShowAllDue(!showAllDue)}>{showAllDue ? 'Show fewer' : `Show all ${due.length} bills`}</button>
         )}
       </Card>
 
@@ -161,12 +139,37 @@ export function Dashboard({ state, go, update }: { state: AppState; go: Go; upda
         )}
       </Card>
 
+      {(state.settings.funMoney > 0 || state.settings.split !== 'off') && (
+        <Card title="Just us">
+          {state.settings.funMoney > 0 && (
+            <ul className="list">
+              {(['a', 'b'] as const).map((k) => (
+                <li key={k}>
+                  <div className="main"><span className="title">{state.settings.people[k]}'s fun money</span><span className="meta">No questions asked</span></div>
+                  <span className={fun[k] < 0 ? 'neg' : ''}>{fun[k] < 0 ? <><Money c={-fun[k]} /> over</> : <><Money c={fun[k]} /> left</>}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {state.settings.split !== 'off' && (
+            <div className="row-between settle">
+              <span>
+                {settle === 0 ? 'Shared costs are even.' : <>{state.settings.people[settle > 0 ? 'b' : 'a']} owes {state.settings.people[settle > 0 ? 'a' : 'b']} <strong><Money c={Math.abs(settle)} /></strong> for shared costs.</>}
+              </span>
+              {settle !== 0 && (
+                <button className="small" onClick={() => update((s) => ({ ...s, settlements: [...s.settlements, { id: uid(), date: today, from: settle > 0 ? 'b' : 'a', amount: Math.abs(settle) }] }))}>Mark as settled</button>
+              )}
+            </div>
+          )}
+        </Card>
+      )}
+
       {insights.length > 0 && (
-        <Card title="Ways to save">
+        <Fold title="Ways to save" note={`${insights.length} idea${insights.length === 1 ? '' : 's'}`}>
           <ul className="insights">
             {insights.map((i, k) => <li key={k} className={i.kind}>{i.text}</li>)}
           </ul>
-        </Card>
+        </Fold>
       )}
     </div>
   );

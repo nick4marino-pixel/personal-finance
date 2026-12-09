@@ -237,3 +237,39 @@ th, td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: mid
 .menu button svg { width: 20px; height: 20px; flex: none; color: var(--muted); }
 .menu button > span { text-align: left; flex: 1; }
 .menu button { width: 100%; }
+
+/* Quick add, category chips, picking bills */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.chip { min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--line); font-size: 15px; font-weight: 500; color: var(--text); }
+.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.list select.chip.more, select.chip.more { min-height: 44px; font-size: 16px; max-width: 140px; padding: 0 12px; border-radius: 999px; background: var(--card); }
+.add-purchase { width: 100%; margin-top: 14px; min-height: 52px; font-size: 17px; font-weight: 600; color: var(--accent); background: var(--accent-soft); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.add-purchase span { font-size: 24px; line-height: 1; }
+.add-purchase.card-like { margin-top: 0; box-shadow: var(--shadow); border-radius: var(--radius); }
+.sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 520px; max-height: 92dvh; background: var(--card); color: var(--text); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.25); }
+.sheet::backdrop { background: rgba(0,0,0,.4); }
+.sheet form, .sheet > h2, .sheet > p, .sheet > button { margin: 0; }
+.sheet form { display: flex; flex-direction: column; gap: 12px; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+.sheet > * { margin: 16px; }
+.sheet h2 { font-size: 19px; font-weight: 650; margin: 0; }
+.sheet input:not([type='date']), .sheet .form-row label { width: 100%; }
+.sheet .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.sheet .form-row label { flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 14px; }
+.sheet .form-row select, .sheet .form-row input { width: 100%; }
+.amount-big { display: flex; align-items: center; gap: 4px; border-bottom: 2px solid var(--accent); padding: 4px 0; }
+.amount-big .dollar { font-size: 36px; font-weight: 700; color: var(--muted); }
+.amount-big input { border: 0; background: none; font-size: 40px; font-weight: 750; font-variant-numeric: tabular-nums; padding: 0; min-height: 56px; flex: 1; width: 100%; }
+.amount-big input:focus-visible { outline: none; }
+.repeats { display: flex; flex-direction: column; gap: 2px; }
+button.wide { width: 100%; min-height: 52px; font-size: 17px; }
+@media (min-width: 820px) { .sheet { margin: auto; border-radius: 20px; } }
+.checkin-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0 12px; border-bottom: 1px solid var(--line); }
+.checkin-row .title { font-weight: 600; }
+.list > li.pickable { gap: 8px; }
+.pick { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin-left: -8px; cursor: pointer; }
+.pick input { width: 22px; height: 22px; min-height: 0; accent-color: var(--accent); }
+.list > li.picked { background: var(--accent-soft); border-radius: 12px; }
+.paybar { position: sticky; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 8px); z-index: 15; display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: var(--radius); box-shadow: 0 8px 30px rgba(0,0,0,.2); padding: 8px 8px 8px 16px; }
+.paybar > span { flex: 1; font-weight: 600; }
+@media (min-width: 820px) { .paybar { bottom: 16px; } }
