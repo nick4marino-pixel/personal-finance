@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyState } from '../src/lib/defaults';
-import { summarizeMonth } from '../src/lib/budget';
+import { planCheck, summarizeMonth } from '../src/lib/budget';
 import type { AppState } from '../src/lib/types';
 
 function state(): AppState {
@@ -50,5 +50,27 @@ describe('transfers', () => {
     expect(m.income).toBe(3000_00);
     expect(m.spending).toBe(110_00);
     expect(m.lines.some((l) => l.categoryId === 'transfer')).toBe(false);
+  });
+});
+
+describe('planCheck', () => {
+  it('plans a future month against both take-home pays', () => {
+    const s = state();
+    s.settings.incomes = { a: 2650_00, b: 4800_00 };
+    s.settings.funMoney = 200_00;
+    s.budget['2027-02'] = { rent: 2200_00, groceries: 700_00 };
+    const p = planCheck(s, '2027-02');
+    expect(p.expected).toBe(true);
+    expect(p.income).toBe(7450_00);
+    // fun money for each of the two of you counts as planned
+    expect(p.leftToPlan).toBe(7450_00 - 2200_00 - 700_00 - 2 * 200_00);
+  });
+  it('uses real paychecks once they arrive', () => {
+    const s = state();
+    s.settings.incomes = { a: 2650_00, b: 4800_00 };
+    const p = planCheck(s, '2026-11');
+    expect(p.expected).toBe(false);
+    expect(p.income).toBe(3000_00);
+    expect(p.leftToPlan).toBe(2700_00);
   });
 });

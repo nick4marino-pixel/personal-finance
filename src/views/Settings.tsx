@@ -81,13 +81,12 @@ export function Settings({ state, update, replace, sync }: { state: AppState; up
             <option value="income">Split it by take-home pay</option>
           </select>
         </label>
-        {state.settings.split === 'income' && (
-          <div className="form-row">
+        <p className="hint">Monthly take-home pay for each of you. The budget uses these as one shared pot for months before paychecks come in.</p>
+        <div className="form-row">
             {(['a', 'b'] as const).map((k) => (
               <label key={k}>{state.settings.people[k]}'s monthly take-home<MoneyInput label={`${state.settings.people[k]} take-home`} value={state.settings.incomes[k]} onChange={(c) => update((s) => ({ ...s, settings: { ...s.settings, incomes: { ...s.settings.incomes, [k]: c } } }))} /></label>
             ))}
-          </div>
-        )}
+        </div>
       </Card>
       <SyncCard state={state} status={sync.status} syncNow={sync.syncNow} reload={sync.reload} replace={replace} />
       <Card title="Accounts">

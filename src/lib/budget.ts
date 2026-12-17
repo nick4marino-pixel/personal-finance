@@ -131,3 +131,24 @@ export function averageSpend(state: AppState, month: string, n = 3): Map<string,
   for (const [k, v] of totals) totals.set(k, Math.round(v / counted));
   return totals;
 }
+
+export interface MonthPlanCheck {
+  /** True when the month has no paychecks yet, so the plan uses both take-home amounts from Settings. */
+  expected: boolean;
+  /** Paychecks received this month, or both take-homes added together when none have arrived. */
+  income: Cents;
+  /** Income minus everything planned for this month (fun money included). Negative = planned more than comes in. */
+  leftToPlan: Cents;
+}
+
+/**
+ * One household pot: both take-home pays go in, and every bill, goal and fun money comes out.
+ * For a future month with no paychecks yet, plan against the take-home pay typed in Settings.
+ */
+export function planCheck(state: AppState, month: string): MonthPlanCheck {
+  const sum = summarizeMonth(state, month);
+  const takeHome = state.settings.incomes.a + state.settings.incomes.b;
+  const expected = sum.income === 0 && takeHome > 0;
+  const income = expected ? takeHome : sum.income;
+  return { expected, income, leftToPlan: income - sum.assigned };
+}
